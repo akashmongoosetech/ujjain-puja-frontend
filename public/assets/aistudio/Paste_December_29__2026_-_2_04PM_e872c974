@@ -1,0 +1,901 @@
+# Task: Implement a Complete Dynamic Blog Management System in the Existing Poojan Website
+
+I want to implement a complete, dynamic, SEO-friendly Blog Management System in my existing Poojan website.
+
+The public website already has a Blog section. I want to make the entire blog system dynamic and manageable through the Admin Panel.
+
+The admin must be able to create, view, edit, publish, unpublish, and delete blogs. All blog content and SEO settings must be stored in MongoDB and automatically reflected on the public website.
+
+Additionally, authenticated users should be able to comment on individual blog posts. Comments must be stored separately for each blog and should only appear publicly after admin approval.
+
+**IMPORTANT: First deeply analyze the existing frontend and backend. Understand the current Blog page, components, routing, SEO implementation, database models, authentication, and admin panel before making any changes. Reuse existing functionality wherever possible. Do not create duplicate pages, APIs, components, or database models.**
+
+---
+
+# 1. Mandatory Project Requirements
+
+- Preserve the existing public website design, UI, colors, typography, layout, animations, responsiveness, and navigation.
+- Preserve the existing Admin Panel design and follow its existing design system.
+- Do not redesign the existing Blog listing page or Blog Details page unnecessarily.
+- Make only the necessary changes to integrate dynamic blog management.
+- Backend must use Node.js, Express.js, and JavaScript only.
+- All backend files must use `.js`. Do not introduce TypeScript files or TypeScript syntax into the backend.
+- Use the existing MongoDB database and Mongoose architecture.
+- Maintain the existing `/frontend` and `/backend` folder structure.
+- Reuse existing authentication, authorization, API services, reusable components, and middleware.
+- All functionality must work with real backend APIs and MongoDB.
+- No mock data, hardcoded blog records, fake API responses, or placeholder functionality.
+
+# 2. Admin Panel — New Blog Management Section
+
+Add a new section called **Blogs** in the existing Admin Panel sidebar/navigation.
+
+The admin should be able to:
+
+1. View all blogs.
+2. Add a new blog.
+3. Edit an existing blog.
+4. View complete blog details.
+5. Delete a blog.
+6. Publish a blog.
+7. Unpublish a blog.
+8. Mark or unmark a blog as Featured.
+9. Manage blog SEO settings.
+10. Manage user comments and approve or reject them.
+
+Do not create a separate admin application. Integrate everything into the existing Admin Panel.
+
+## 2.1 Blog Listing Page
+
+Create a dynamic blog management listing page with:
+
+- Blog Featured Image.
+- Blog Title.
+- Slug.
+- Category, if the existing website supports blog categories.
+- Author, if applicable.
+- Featured status.
+- Publication status.
+- Created Date.
+- Updated Date.
+- Actions: View, Edit, Delete.
+
+Include:
+
+- Search by title and slug.
+- Filter by Published / Draft / Unpublished.
+- Filter by Featured / Non-featured.
+- Pagination.
+- Loading states.
+- Empty states.
+- Error handling.
+- Delete confirmation modal.
+
+All records must come from MongoDB through real backend APIs.
+
+# 3. Add / Edit Blog — Complete Form
+
+Create a comprehensive Add Blog and Edit Blog form.
+
+All fields must be available in both forms. When editing an existing blog, populate every field with its saved database value.
+
+The form must contain the following sections.
+
+## 3.1 Basic Blog Information
+
+**Title**
+- Required.
+- Store the original title.
+- Validate maximum length appropriately.
+
+**Slug**
+- Automatically generate from the blog title.
+- Example: `complete-guide-to-puja-booking`.
+- Allow admin to edit the generated slug manually.
+- Ensure every slug is unique.
+- Validate slug format.
+- If the title changes, regenerate the slug only when the admin has not manually customized it.
+- Check slug uniqueness before saving.
+- Do not allow duplicate blog URLs.
+
+**Excerpt**
+- Short blog description or summary.
+- Required or optional according to the existing public blog design.
+- Support appropriate length validation.
+
+**Content**
+- Main blog content.
+- No artificial content-length limit in the application.
+- Support rich text formatting, including:
+  - Headings.
+  - Paragraphs.
+  - Bold and italic.
+  - Ordered lists.
+  - Unordered lists.
+  - Links.
+  - Blockquotes.
+  - Tables, if supported.
+  - Inline images, if supported by the chosen editor.
+- Use a proper rich text editor compatible with the existing frontend.
+- Preserve content formatting when saving and editing.
+- Render content safely on the public website.
+- Sanitize HTML to prevent XSS attacks.
+
+Do not use a simple single-line input or a small textarea for the main blog content.
+
+## 3.2 Dynamic Blog Sections
+
+The admin must be able to add multiple custom content sections to a blog.
+
+Each section must contain:
+
+1. Heading
+2. Content
+3. Image URL
+4. Image Alt Text
+
+Requirements:
+
+- Add Section button.
+- Remove Section button.
+- Edit existing sections.
+- Add unlimited sections from the admin UI, subject to reasonable server/request size limits.
+- Reorder sections using drag-and-drop or up/down controls.
+- Each section must be saved in the correct order.
+- Image URL should be optional.
+- Image Alt Text should be available for accessibility and SEO.
+- Preview each section before publishing.
+- Preserve all sections when editing an existing blog.
+
+**Important:** Sections must be stored as a dynamic array in MongoDB, not as hardcoded section fields such as `section1`, `section2`, or `section3`.
+
+Example data structure:
+
+```js
+sections: [
+  {
+    heading: "Introduction",
+    content: "<p>Introduction content...</p>",
+    imageUrl: "https://example.com/image.jpg",
+    imageAltText: "Description of the image"
+  },
+  {
+    heading: "Benefits of Puja",
+    content: "<p>Benefits content...</p>",
+    imageUrl: "https://example.com/benefits.jpg",
+    imageAltText: "Benefits of performing puja"
+  }
+]
+```
+
+## 3.3 Featured Image
+
+Add the following fields:
+
+- Featured Image URL
+- Featured Image Alt Text
+
+Requirements:
+
+- Featured Image should be used on the public Blog Listing page.
+- Featured Image should be displayed on the Blog Details page.
+- Featured Image Alt Text must be used in the image's alt attribute.
+- Provide an image preview in the admin form.
+- Validate image URLs.
+- Do not show broken image placeholders on the public website.
+- Keep the existing image display design.
+
+If the existing application already supports image uploads, reuse that functionality. Otherwise, URL-based image management is sufficient for this implementation.
+
+## 3.4 Tags
+
+Add a Tags field.
+
+Requirements:
+
+- Admin enters multiple tags separated by commas.
+- Convert comma-separated values into a clean array before saving.
+- Remove duplicate tags.
+- Trim unnecessary spaces.
+- Ignore empty values.
+
+Example input:
+
+`Puja, Spirituality, Hindu Rituals, Ujjain`
+
+MongoDB structure:
+
+```js
+tags: [
+  "Puja",
+  "Spirituality",
+  "Hindu Rituals",
+  "Ujjain"
+]
+```
+
+Display tags on the public Blog Details page according to the existing design.
+
+## 3.5 Featured Post
+
+Add a checkbox:
+
+`Featured Post`
+
+- Checked = Featured.
+- Unchecked = Non-featured.
+- Save the value dynamically in MongoDB.
+- Admin must be able to change this while creating or editing a blog.
+- Featured blogs should automatically appear in the existing Featured Blog section, if available.
+- If no featured section currently exists, integrate with the existing Blog page design without unnecessarily redesigning it.
+
+## 3.6 Publication Settings
+
+Add appropriate publication controls:
+
+- Draft.
+- Published.
+- Unpublished, if required by the existing workflow.
+
+Requirements:
+
+- Draft blogs must not appear publicly.
+- Unpublished blogs must not appear publicly.
+- Only published blogs should be accessible through public blog APIs.
+- Published blogs should have a valid unique slug.
+- Store `publishedAt`, `createdAt`, and `updatedAt`.
+- Preserve the original publication date when editing an already published blog unless explicitly republished according to the existing workflow.
+- Only authorized admins can change publication status.
+
+# 4. Complete Dynamic SEO Settings
+
+This is one of the most important requirements.
+
+Create a separate, clearly organized **SEO Settings** section inside both Add Blog and Edit Blog forms.
+
+Every SEO field must be editable and dynamically saved in MongoDB.
+
+## 4.1 SEO Fields
+
+Implement all the following fields:
+
+1. Meta Title
+2. Meta Description
+3. Canonical URL
+4. OG Title
+5. OG Description
+6. OG Image URL
+7. Twitter Title
+8. Twitter Description
+9. Twitter Image URL
+10. SEO Keywords
+
+**SEO Keywords:**
+- Admin enters keywords separated by commas.
+- Convert them into an array.
+- Trim whitespace.
+- Remove duplicates.
+- Save them in MongoDB.
+
+Example:
+
+`Puja in Ujjain, Online Puja Booking, Hindu Rituals`
+
+## 4.2 SEO Settings Data Structure
+
+Use a structured SEO object inside the blog document.
+
+Example:
+
+```js
+seo: {
+  metaTitle: "",
+  metaDescription: "",
+  canonicalUrl: "",
+  ogTitle: "",
+  ogDescription: "",
+  ogImageUrl: "",
+  twitterTitle: "",
+  twitterDescription: "",
+  twitterImageUrl: "",
+  keywords: []
+}
+```
+
+## 4.3 Dynamic SEO Implementation on Public Pages
+
+Whenever an admin creates or edits a blog and saves its SEO settings, the public Blog Details page must automatically use the latest saved values.
+
+Use the existing SEO library, such as `react-helmet-async`, if already installed.
+
+Implement dynamic metadata:
+
+**Standard SEO**
+- `<title>`
+- Meta description.
+- Canonical URL.
+- Meta keywords, where appropriate.
+
+**Open Graph**
+- `og:title`
+- `og:description`
+- `og:image`
+- `og:url`
+- `og:type=article`
+
+**Twitter Cards**
+- `twitter:card`
+- `twitter:title`
+- `twitter:description`
+- `twitter:image`
+
+Also include relevant article metadata where appropriate.
+
+### SEO Fallback Rules
+
+When a specific SEO field is empty, use sensible dynamic fallbacks:
+
+| SEO Field | Fallback |
+|---|---|
+| Meta Title | Blog Title |
+| Meta Description | Blog Excerpt |
+| OG Title | Meta Title |
+| OG Description | Meta Description |
+| OG Image URL | Featured Image |
+| Twitter Title | Meta Title |
+| Twitter Description | Meta Description |
+| Twitter Image URL | OG Image URL or Featured Image |
+| Canonical URL | Actual public blog URL |
+
+Explicitly configured SEO values must always take priority over fallbacks.
+
+### Important SEO Requirements
+
+- Metadata must update according to the currently opened blog.
+- Do not reuse metadata from the previous blog after navigation.
+- Remove duplicate title and meta tags.
+- Generate canonical URLs using the correct production website URL.
+- Prevent draft and unpublished blog metadata from being exposed through public pages.
+- Ensure metadata is crawlable by search engines.
+- Check whether the current website requires server-side rendering or prerendering for reliable SEO crawling.
+- If client-side metadata alone is insufficient for the existing deployment architecture, report the limitation and implement the most suitable compatible solution without unnecessarily rebuilding the application.
+- Do not create hardcoded SEO settings for individual blogs in the frontend.
+
+**All SEO values must come dynamically from MongoDB.** When the admin changes and saves a blog's SEO settings, the public page must reflect those changes automatically.
+
+# 5. Public Website — Dynamic Blog Integration
+
+The existing public website already has a Blog section.
+
+Connect it completely to the backend.
+
+Do not create a duplicate public Blog section.
+
+## 5.1 Public Blog Listing Page
+
+Display blogs dynamically from MongoDB.
+
+Show the relevant fields according to the existing UI:
+
+- Featured Image.
+- Blog Title.
+- Excerpt.
+- Tags.
+- Publication Date.
+- Featured indicator, if supported by the design.
+- Read More link.
+
+Requirements:
+
+- Display only published blogs.
+- Use real database records.
+- Support pagination or load more.
+- Search blogs by title and content if appropriate.
+- Filter by tags if supported by the existing design.
+- Featured posts should be fetched dynamically.
+- Show a proper empty state if no published blogs exist.
+- Show proper loading and error states.
+- Do not display draft, deleted, or unpublished blogs.
+
+## 5.2 Public Blog Details Page
+
+Every blog must have its own dynamic URL based on its slug.
+
+Example:
+
+`https://sosapient.in/blog/complete-guide-to-puja-booking`
+
+Use the actual existing website domain and routing conventions.
+
+Display:
+
+- Blog Title.
+- Featured Image.
+- Featured Image Alt Text.
+- Excerpt, if part of the existing design.
+- Publication Date.
+- Tags.
+- Main Content.
+- All dynamically added sections in their saved order.
+- Section headings.
+- Section content.
+- Section images and alt text.
+- Comments section.
+
+**Important:** The public Blog Details page must display the same content that the admin saved. Do not rewrite, modify, summarize, remove, or hardcode any blog content.
+
+Preserve rich text formatting and section order.
+
+Ensure:
+- Correct slug-based routing.
+- Page refresh works on individual blog URLs.
+- Invalid slugs display a proper 404 page.
+- Draft and unpublished posts cannot be accessed through public routes.
+- Deleted posts are not publicly accessible.
+
+## 5.3 Content Rendering
+
+- Render the complete blog content and all sections.
+- Preserve headings, paragraphs, lists, links, and formatting.
+- Sanitize HTML on the backend and/or before rendering.
+- Prevent JavaScript execution and malicious HTML.
+- Validate external links and image URLs.
+- Use image alt text properly.
+- Maintain readable typography and responsive layouts.
+- Do not truncate the content artificially.
+
+# 6. Blog Comments System — Authenticated Users Only
+
+Implement a complete blog-wise comments system.
+
+Users who are already logged in should be able to submit comments on individual blog posts.
+
+Users who are not logged in should not be able to submit comments.
+
+## 6.1 Public Comment Form
+
+Add a comments section to each Blog Details page.
+
+For authenticated users, display:
+
+- Comment textarea.
+- Submit Comment button.
+- Appropriate validation.
+- Loading state.
+- Success and error messages.
+
+Use the existing authenticated user information.
+
+Do not ask users to enter their name or email again if those details are already available from their account.
+
+For unauthenticated users:
+
+- Display a message asking them to log in to comment.
+- Provide a link or button to the existing login page.
+- Preserve the current blog slug so the user can return to the same blog after login, if supported by existing routing.
+
+## 6.2 Comment Database Structure
+
+Create or extend a dedicated BlogComment model.
+
+Suggested fields:
+
+```js
+{
+  blogId: ObjectId,
+  userId: ObjectId,
+  comment: String,
+  status: "PENDING",
+  approvedAt: Date,
+  approvedBy: ObjectId,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+Requirements:
+
+- Every comment must be associated with a specific blog ID.
+- Every comment must be associated with an authenticated user ID.
+- Comments must be stored independently for each blog.
+- Use MongoDB references.
+- Validate that the referenced blog exists and is published.
+- Prevent comments on deleted or unpublished blogs.
+- Apply appropriate length limits and spam protection.
+- Prevent empty comments.
+- Prevent unauthorized comment submission.
+
+## 6.3 Admin Comment Approval
+
+Comments must never become publicly visible immediately after submission.
+
+Default status must be:
+
+`PENDING`
+
+Add a new subsection inside the Admin Panel, such as:
+
+**Blogs → Comments**
+
+Admin must be able to:
+
+- View all submitted comments.
+- View the associated blog title.
+- View commenter information.
+- View comment content.
+- View submission date.
+- Filter by Pending, Approved, and Rejected.
+- Approve a comment.
+- Reject a comment.
+- Delete a comment.
+- View comments belonging to a specific blog.
+
+When the admin approves a comment:
+
+- Update its status to `APPROVED`.
+- Save `approvedAt`.
+- Save `approvedBy`.
+- Make it visible on the corresponding public Blog Details page.
+
+When the admin rejects a comment:
+
+- Update its status to `REJECTED`.
+- Do not show it publicly.
+
+Only comments with status `APPROVED` should be returned by the public comments API.
+
+## 6.4 Public Comments Display
+
+For each blog:
+
+- Fetch approved comments associated with that blog ID.
+- Display commenter name using the existing user profile data.
+- Display comment text.
+- Display comment date.
+- Display comments in a clean, readable layout.
+- Support pagination if needed.
+
+Do not expose pending or rejected comments through public APIs.
+
+Do not expose private user information such as email addresses or internal account details in public comment responses.
+
+**Important:** A comment submitted on Blog A must never appear on Blog B. Always filter comments by the correct blog ID.
+
+# 7. Admin Dashboard and Blog Statistics
+
+If suitable for the existing dashboard, add dynamic blog statistics:
+
+- Total Blogs.
+- Published Blogs.
+- Draft Blogs.
+- Featured Blogs.
+- Total Comments.
+- Pending Comments.
+- Approved Comments.
+
+All statistics must come from MongoDB.
+
+Do not use hardcoded or simulated counts.
+
+# 8. Backend APIs and Architecture
+
+Inspect existing API conventions before implementing routes.
+
+Suggested API structure:
+
+### Admin Blog APIs
+
+```text
+GET     /api/v1/admin/blogs
+POST    /api/v1/admin/blogs
+GET     /api/v1/admin/blogs/:id
+PUT     /api/v1/admin/blogs/:id
+DELETE  /api/v1/admin/blogs/:id
+PATCH   /api/v1/admin/blogs/:id/status
+PATCH   /api/v1/admin/blogs/:id/featured
+```
+
+### Public Blog APIs
+
+```text
+GET     /api/v1/blogs
+GET     /api/v1/blogs/featured
+GET     /api/v1/blogs/:slug
+GET     /api/v1/blogs/:slug/comments
+```
+
+### User Comment APIs
+
+```text
+POST    /api/v1/blogs/:blogId/comments
+GET     /api/v1/users/my-blog-comments
+```
+
+### Admin Comment APIs
+
+```text
+GET     /api/v1/admin/blog-comments
+GET     /api/v1/admin/blog-comments/:id
+PATCH   /api/v1/admin/blog-comments/:id/approve
+PATCH   /api/v1/admin/blog-comments/:id/reject
+DELETE  /api/v1/admin/blog-comments/:id
+```
+
+These are suggested endpoints. Follow the existing backend architecture and naming conventions. Reuse existing endpoints if they already provide the required functionality.
+
+### Backend requirements
+
+- Use proper MVC or the existing service/controller architecture.
+- Use JWT authentication for protected routes.
+- Use admin role authorization for admin routes.
+- Validate all incoming request data.
+- Validate slug uniqueness.
+- Sanitize rich text content.
+- Handle MongoDB errors properly.
+- Return consistent API responses.
+- Add pagination and filtering.
+- Add proper error handling.
+- Prevent unauthorized blog modifications.
+- Ensure public APIs expose only published content.
+- Ensure comments are scoped to the correct blog.
+
+# 9. MongoDB Models and Data Integrity
+
+Review existing models before creating new ones.
+
+Create or update the Blog model with fields such as:
+
+- title
+- slug
+- excerpt
+- content
+- sections (dynamic array)
+- featuredImage
+- featuredImageAltText
+- tags (array)
+- isFeatured
+- status
+- seo (structured object)
+- publishedAt
+- createdBy
+- updatedBy
+- createdAt
+- updatedAt
+
+Create or update the BlogComment model with:
+
+- blogId
+- userId
+- comment
+- status
+- approvedAt
+- approvedBy
+- createdAt
+- updatedAt
+
+Requirements:
+
+- Add unique indexing for blog slug.
+- Add indexes for publication status, featured status, tags, and publication date as appropriate.
+- Add indexes for comments by blog ID, status, and creation date.
+- Use proper MongoDB references.
+- Handle deletion of associated comments safely.
+- Preserve existing records and avoid destructive migrations.
+- Do not duplicate models if equivalent models already exist.
+
+# 10. Security and Performance
+
+Implement:
+
+- Admin-only blog management.
+- Authenticated-user-only comment submission.
+- Input validation and sanitization.
+- XSS protection for rich text content.
+- Safe HTML rendering.
+- Slug uniqueness enforcement.
+- Rate limiting for comment submissions.
+- Spam prevention.
+- Proper authorization checks.
+- Pagination for blogs and comments.
+- Database indexes.
+- Efficient database queries.
+- Avoid unnecessary repeated API calls.
+- Avoid exposing unpublished content.
+- Avoid exposing pending/rejected comments publicly.
+- Do not leak internal error details or sensitive user information.
+
+# 11. End-to-End Integration Requirements
+
+Creating backend APIs alone is not sufficient.
+
+Every admin form, input, checkbox, button, listing, filter, action, and public component must be connected to actual backend APIs.
+
+Verify the complete flow:
+
+**Admin Frontend → API Service → Backend Route → Authentication/Authorization → Controller/Service → MongoDB → API Response → Frontend State Update**
+
+For comments:
+
+**Authenticated User → Comment Form → Backend Validation → MongoDB (PENDING) → Admin Approval → Public Blog Comments API → Public Blog Details Page**
+
+For SEO:
+
+**Admin SEO Form → Backend API → MongoDB → Public Blog API → Dynamic Metadata → Search Engine Crawlable Page**
+
+No feature should merely appear functional in the UI. It must actually work.
+
+# 12. Mandatory Testing
+
+Test the following scenarios before declaring completion.
+
+### Blog Management
+
+1. Admin can create a new blog.
+2. Slug is automatically generated.
+3. Admin can manually edit the slug.
+4. Duplicate slugs are rejected safely.
+5. Admin can save unlimited dynamic sections.
+6. Admin can edit, remove, and reorder sections.
+7. Main content formatting is preserved.
+8. Featured image and alt text save correctly.
+9. Tags are converted into arrays.
+10. Featured checkbox works correctly.
+11. Admin can publish and unpublish blogs.
+12. Admin can edit all SEO fields.
+13. Admin can delete blogs.
+14. Public website reflects all changes dynamically.
+
+### Public Blog
+
+15. Published blogs appear on the public listing page.
+16. Draft blogs do not appear publicly.
+17. Unpublished blogs do not appear publicly.
+18. Blog details load correctly using the slug.
+19. All sections display in the correct order.
+20. Content and formatting are preserved.
+21. Invalid slugs show 404.
+22. Page refresh works on blog details.
+23. Featured blogs display correctly.
+
+### SEO
+
+24. Meta title loads dynamically.
+25. Meta description loads dynamically.
+26. Canonical URL is correct.
+27. Open Graph metadata is correct.
+28. Twitter metadata is correct.
+29. SEO keywords are loaded correctly.
+30. Fallback metadata works for empty SEO fields.
+31. Metadata updates after admin edits.
+32. No duplicate or stale metadata appears.
+33. Verify SEO crawler visibility based on the website's actual rendering architecture.
+
+### Comments
+
+34. Logged-in users can submit comments.
+35. Logged-out users cannot submit comments.
+36. Comments are saved with the correct blog ID.
+37. Comments are initially saved as PENDING.
+38. Pending comments are not publicly visible.
+39. Admin can approve comments.
+40. Approved comments appear on the correct blog.
+41. Rejected comments remain hidden.
+42. Comments from one blog never appear on another blog.
+43. Unauthorized users cannot approve or delete comments.
+44. Public APIs do not expose private user information.
+
+### General Quality
+
+45. No frontend console errors.
+46. No backend runtime errors.
+47. No broken routes.
+48. No duplicate API requests or unnecessary database queries.
+49. No existing website functionality is broken.
+50. Verify desktop, tablet, and mobile responsiveness.
+
+# 13. Mandatory Development Workflow
+
+Follow these phases in order.
+
+**Phase 1 — Complete Project Audit**
+
+Before coding, inspect:
+- Frontend folder structure.
+- Backend folder structure.
+- Existing public Blog pages.
+- Existing Blog Details routing.
+- Existing Admin Panel.
+- Authentication and authorization.
+- Existing MongoDB models.
+- Existing SEO implementation.
+- Existing API services.
+- Existing styling and reusable components.
+
+Prepare a report showing what already exists, what is missing, what can be reused, and exactly which files need changes.
+
+**Phase 2 — Architecture Planning**
+
+Define:
+- Blog database structure.
+- Blog sections structure.
+- SEO object structure.
+- Comment database structure.
+- API routes.
+- Admin and public workflows.
+- Authentication and authorization rules.
+
+**Phase 3 — Backend Implementation**
+
+Implement or update:
+- Blog model.
+- Blog controllers and services.
+- Admin Blog APIs.
+- Public Blog APIs.
+- Comment model.
+- User Comment APIs.
+- Admin Comment APIs.
+- Validation and security middleware.
+
+**Phase 4 — Admin Frontend Implementation**
+
+Implement:
+- Blog management sidebar section.
+- Blog listing page.
+- Add Blog form.
+- Edit Blog form.
+- Blog details view.
+- Dynamic sections editor.
+- SEO settings form.
+- Featured and publication controls.
+- Comment moderation page.
+
+**Phase 5 — Public Frontend Integration**
+
+Integrate:
+- Dynamic Blog Listing.
+- Dynamic Featured Blogs.
+- Dynamic Blog Details.
+- Dynamic SEO metadata.
+- Dynamic content sections.
+- Authenticated comment form.
+- Approved comments display.
+
+**Phase 6 — Testing and Bug Fixing**
+
+Run all mandatory test cases.
+
+Fix all discovered frontend, backend, database, routing, SEO, and responsive issues.
+
+**Phase 7 — Final Report**
+
+Provide:
+- Files created.
+- Files modified.
+- MongoDB schema changes.
+- API endpoints implemented.
+- Admin functionality completed.
+- Public functionality completed.
+- SEO implementation details.
+- Comment approval workflow.
+- Test results.
+- Any remaining limitations.
+
+# 14. Final Non-Negotiable Instructions
+
+1. Do not redesign the existing public website or Admin Panel.
+2. Do not create duplicate Blog pages or duplicate backend modules.
+3. Do not use mock or hardcoded blog data.
+4. Every blog field must be dynamically saved in MongoDB.
+5. Every SEO field must dynamically control the public blog metadata.
+6. All dynamically added sections must appear on the public blog page in the same order and with the same saved content.
+7. The public Blog page must reflect admin changes automatically through real database data.
+8. Only authenticated users can submit comments.
+9. All comments must be stored blog-wise.
+10. Comments must remain hidden until an admin approves them.
+11. Only approved comments should be returned by public APIs.
+12. All admin actions must be protected by proper authorization.
+13. Backend must use JavaScript only.
+14. Test the complete frontend and backend integration.
+15. Do not declare the task complete until all major workflows have been tested successfully.
+
+**Final Goal:** Deliver a complete, dynamic, secure, SEO-friendly Blog Management System integrated into my existing Poojan website, where the admin has full control over blog content and SEO, public pages automatically display the saved content, and authenticated users can submit blog-specific comments that become visible only after admin approval.

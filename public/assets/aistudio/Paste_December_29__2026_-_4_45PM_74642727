@@ -1,0 +1,1352 @@
+# MASTER PROMPT: Complete Website SEO + AEO + GEO + AI Search Optimization + Technical SEO Implementation
+
+Act as a World-Class SEO Architect, Technical SEO Specialist, AEO Specialist, GEO Specialist, AI Search Optimization Engineer, Full-Stack Developer, Content Strategist, and Digital Marketing Expert.
+
+I want you to perform a complete, deep, professional SEO transformation of my existing **Poojan website**.
+
+My objective is to make my website highly discoverable across:
+
+1. Google Search.
+2. Google AI Overviews.
+3. Google Search Generative Experience and AI-powered search experiences.
+4. ChatGPT Search.
+5. Perplexity AI.
+6. Microsoft Bing and Copilot.
+7. Gemini.
+8. Other AI-powered search engines and LLM-based discovery platforms.
+
+I want to improve organic visibility, search rankings, qualified organic traffic, keyword coverage, local search visibility, brand authority, and the chances of my website being referenced by AI search systems.
+
+**Do not perform superficial SEO changes. I want a complete website-wide SEO, AEO, GEO, and technical optimization implementation covering both frontend and backend.**
+
+---
+
+# PHASE 1: COMPLETE WEBSITE AUDIT — DO NOT SKIP THIS
+
+Before implementing anything, deeply explore and understand my entire existing website.
+
+You must inspect the complete frontend and backend, not just the homepage.
+
+## 1.1 Frontend Deep Analysis
+
+Inspect every relevant frontend file, including:
+
+- All pages.
+- All components.
+- All layouts.
+- Header and Footer.
+- Navigation and dropdown menus.
+- All public routes.
+- Dynamic routes.
+- Blog listing and detail pages.
+- Puja listing and detail pages.
+- Kundli Making pages.
+- Taxi Booking pages.
+- Cab Booking pages.
+- Gallery.
+- Testimonials.
+- About Us.
+- Contact Us.
+- All other existing service pages.
+- Forms and CTA sections.
+- Existing metadata implementation.
+- Existing image components.
+- Existing routing configuration.
+- Existing loading and error states.
+
+Understand how every public page renders its content and metadata.
+
+## 1.2 Backend Deep Analysis
+
+Inspect:
+
+- Complete Node.js backend.
+- Express routes.
+- Controllers.
+- Services.
+- Mongoose models.
+- MongoDB collections.
+- Existing SEO-related APIs.
+- Existing dynamic content management.
+- Blog management.
+- Puja management.
+- Service management.
+- Homepage management.
+- Testimonial management.
+- Authentication and authorization.
+- Existing environment variables.
+- Existing image and media handling.
+
+Understand where each public page gets its content from.
+
+Identify how dynamic content is fetched and whether search engines can discover and render it.
+
+## 1.3 Existing SEO Audit
+
+Inspect the actual implementation of:
+
+- Meta titles.
+- Meta descriptions.
+- Canonical URLs.
+- Meta robots directives.
+- Open Graph tags.
+- Twitter Card tags.
+- Sitemap.
+- Robots.txt.
+- Structured data.
+- Schema markup.
+- Breadcrumbs.
+- Internal links.
+- Heading hierarchy.
+- Image alt attributes.
+- URL structure.
+- Duplicate content.
+- Broken links.
+- Redirects.
+- 404 pages.
+- Pagination.
+- Dynamic route indexing.
+- Website rendering architecture.
+- Mobile SEO.
+- Page performance.
+- Core Web Vitals.
+
+## 1.4 Create an SEO Audit Report
+
+Before making changes, provide a detailed report containing:
+
+| Audit Area | What to Check |
+|---|---|
+| Technical SEO | Indexing, crawling, rendering, URLs |
+| On-Page SEO | Titles, descriptions, headings, content |
+| Keyword SEO | Existing keyword targeting and gaps |
+| AEO | Answer-focused content and FAQ structure |
+| GEO | AI discoverability and source credibility |
+| Local SEO | Location-based search visibility |
+| Structured Data | Relevant schema implementation |
+| Performance | Core Web Vitals and loading |
+| Content SEO | Thin, duplicate, missing content |
+| Backend SEO | Dynamic metadata and rendering |
+| Image SEO | Alt text, filenames, optimization |
+| Internal Linking | Page relationships and link structure |
+
+Identify:
+
+- What is already implemented correctly.
+- What is partially implemented.
+- What is missing.
+- What is incorrect.
+- What should be improved.
+- What should not be changed.
+
+Do not duplicate an existing working SEO implementation.
+
+**Important: Complete the audit before implementation. Do not start changing files without understanding the complete website architecture.**
+
+---
+
+# PHASE 2: COMPLETE SEO STRATEGY AND KEYWORD RESEARCH
+
+Develop a complete SEO strategy for the Poojan website.
+
+The objective is to cover relevant search queries across different user intents, locations, services, and informational topics.
+
+## 2.1 Keyword Research
+
+Research and organize keywords into relevant groups:
+
+### Primary Keywords
+
+Keywords directly related to the main services and business.
+
+### Secondary Keywords
+
+Related phrases that support primary keywords.
+
+### Long-Tail Keywords
+
+Specific searches with clearer user intent.
+
+### Local SEO Keywords
+
+Location-specific search queries.
+
+### Informational Keywords
+
+Queries where users are searching for information.
+
+### Transactional Keywords
+
+Queries where users intend to book or purchase a service.
+
+### Commercial Investigation Keywords
+
+Queries where users compare services before making a decision.
+
+### Question-Based Keywords
+
+Queries beginning with:
+
+- What.
+- Why.
+- How.
+- When.
+- Where.
+- Which.
+- Who.
+
+### Conversational and Voice Search Keywords
+
+Natural-language questions and phrases users may speak to Google or AI assistants.
+
+## 2.2 Poojan Website Keyword Clusters
+
+Build relevant keyword clusters for all existing services.
+
+Examples of research directions:
+
+**Puja Services:**
+
+- Puja booking in Ujjain.
+- Online puja booking.
+- Mahakaleshwar puja booking.
+- Mangal Dosh Puja in Ujjain.
+- Bhat Puja in Ujjain.
+- Grah Dosh Puja.
+- Shani Puja in Ujjain.
+- Hindu puja services.
+- Pandit booking in Ujjain.
+
+**Kundli Making:**
+
+- Online Kundli making.
+- Janam Kundli online.
+- Personalized birth chart.
+- Vedic Kundli preparation.
+- Janam Kundli based on date of birth.
+- Kundli making service in India.
+
+**Taxi Booking:**
+
+- Ujjain Darshan taxi booking.
+- Ujjain sightseeing taxi.
+- Ujjain local taxi service.
+- Nalखेड़ा Darshan taxi.
+- Omkareshwar Darshan taxi.
+- Indore sightseeing taxi.
+
+**Long-Distance Cab Booking:**
+
+- Ujjain to Indore cab.
+- Indore to Ujjain taxi.
+- Ujjain to Omkareshwar cab.
+- Ujjain to Nalkheda taxi.
+- Intercity cab booking.
+- One-way cab booking.
+- Outstation taxi service.
+
+**Blog and Informational Content:**
+
+Research informational keywords around:
+
+- Ujjain temples.
+- Spiritual travel.
+- Puja procedures.
+- Hindu traditions.
+- Vedic astrology.
+- Kundli.
+- Ujjain tourism.
+- Omkareshwar travel.
+- Nalkheda temple.
+- Religious destinations.
+
+These are starting research topics, not a list to blindly insert everywhere.
+
+## 2.3 Keyword Research Rules
+
+For every target keyword, identify:
+
+- Search intent.
+- Relevance to the actual service.
+- Search volume where reliable data is available.
+- Keyword difficulty where available.
+- Location relevance.
+- Conversion potential.
+- Appropriate target page.
+- Related semantic keywords.
+- Question-based variations.
+
+Do not invent search volume, keyword difficulty, ranking positions, or traffic data.
+
+Use Google Search Console, Google Keyword Planner, Google Trends, Bing Webmaster Tools, and other available reliable sources when accessible.
+
+If those accounts are not connected, document which metrics require external account access.
+
+## 2.4 Keyword Mapping
+
+Create a proper keyword-to-page mapping document.
+
+Example:
+
+| Website Page | Primary Keyword | Secondary Keyword |
+|---|---|---|
+| Homepage | Poojan Services | Puja and Travel Services |
+| Puja Listing | Puja Booking in Ujjain | Online Puja Services |
+| Kundli Page | Online Kundli Making | Janam Kundli Service |
+| Taxi Page | Ujjain Taxi Booking | Local Sightseeing Taxi |
+| Cab Page | Outstation Cab Booking | Intercity Taxi Service |
+| Blog Listing | Spiritual Blogs | Ujjain Travel Guides |
+| Blog Detail | Topic-Specific Keyword | Related Long-Tail Keywords |
+
+Assign unique primary search intent to each page.
+
+Avoid keyword cannibalization between similar pages.
+
+---
+
+# PHASE 3: DYNAMIC SEO ARCHITECTURE
+
+I want SEO to be dynamic across the entire website.
+
+Do not implement SEO only through hardcoded React Helmet values.
+
+Inspect the existing SEO architecture and improve it.
+
+## 3.1 Dynamic SEO Fields
+
+Every relevant public page should support:
+
+- SEO Title.
+- Meta Description.
+- Primary Keyword.
+- Secondary Keywords.
+- Related Keywords.
+- Canonical URL.
+- Robots Index Directive.
+- Robots Follow Directive.
+- Open Graph Title.
+- Open Graph Description.
+- Open Graph Image.
+- Twitter Title.
+- Twitter Description.
+- Twitter Image.
+- Schema Type.
+- Breadcrumb Information.
+- Optional structured data configuration.
+
+SEO fields should be managed through the relevant existing Admin Panel module.
+
+## 3.2 Dynamic SEO for Existing Modules
+
+Implement dynamic metadata for:
+
+### Homepage
+
+- Dynamic SEO title.
+- Dynamic meta description.
+- Relevant business keywords.
+- Website schema.
+- Organization information.
+- Social sharing metadata.
+
+### Puja Listing Page
+
+- Dynamic title and description.
+- Relevant Puja service keywords.
+- Collection/list schema where appropriate.
+- Breadcrumb schema.
+
+### Individual Puja Detail Pages
+
+Fetch metadata from the corresponding MongoDB Puja record.
+
+Support:
+
+- Puja name.
+- Unique slug.
+- Meta title.
+- Meta description.
+- Focus keyword.
+- Related keywords.
+- Canonical URL.
+- Open Graph metadata.
+- Relevant structured data.
+
+### Kundli Making
+
+Implement dedicated SEO metadata for the Kundli Making service.
+
+### Taxi Booking
+
+Implement dedicated SEO metadata for local sightseeing services.
+
+### Individual Taxi Pages
+
+Each destination should have unique metadata and unique relevant content:
+
+- Ujjain Darshan Taxi.
+- Nalkheda Darshan Taxi.
+- Omkareshwar Darshan Taxi.
+- Indore Visiting Taxi.
+
+### Cab Booking
+
+Implement SEO for the long-distance cab booking page.
+
+Include relevant route-specific landing pages only where they offer genuine useful content and are supported by actual service availability.
+
+Do not automatically generate hundreds of thin location pages.
+
+### Blog Listing
+
+Dynamic SEO metadata.
+
+### Individual Blog Pages
+
+Fetch all SEO fields from the corresponding MongoDB blog record.
+
+### Testimonials
+
+Implement appropriate metadata and structured data without incorrectly marking testimonials as reviews of the business.
+
+### Gallery and Other Pages
+
+Implement appropriate page-specific SEO metadata.
+
+## 3.3 SEO Fallback Strategy
+
+If a page does not have custom SEO values:
+
+- Generate a reasonable fallback title from the page title.
+- Generate a relevant description from actual page content.
+- Use the website's canonical domain.
+- Use a relevant image when available.
+- Prevent empty metadata.
+- Prevent duplicate metadata.
+
+Do not automatically insert unrelated keywords.
+
+## 3.4 Admin Panel SEO Management
+
+Add a dedicated **SEO Management** section in the Admin Panel if an equivalent feature does not already exist.
+
+Admin should be able to:
+
+- View SEO configuration.
+- Manage global SEO settings.
+- Edit homepage metadata.
+- Manage page-specific SEO metadata.
+- Manage default fallback metadata.
+- Manage social sharing defaults.
+- View SEO status for important pages.
+- Identify missing titles.
+- Identify missing descriptions.
+- Identify missing canonical URLs.
+- Identify missing image alt text where detectable.
+- Identify pages with missing schema.
+- View SEO configuration by page.
+
+For content modules such as Pujas and Blogs, keep SEO fields inside their existing create/edit forms instead of creating duplicate management systems.
+
+All changes must save to MongoDB and reflect dynamically on the public website.
+
+---
+
+# PHASE 4: TECHNICAL SEO IMPLEMENTATION
+
+Implement all technically relevant SEO improvements.
+
+## 4.1 Sitemap.xml
+
+Create or improve a dynamic XML sitemap.
+
+Include eligible public URLs such as:
+
+- Homepage.
+- Public service pages.
+- Published Puja detail pages.
+- Published Blog detail pages.
+- Kundli Making.
+- Taxi Booking pages.
+- Cab Booking.
+- Other important public pages.
+
+Requirements:
+
+- Fetch dynamic URLs from MongoDB.
+- Include only publicly accessible, indexable content.
+- Exclude admin pages.
+- Exclude private user dashboard pages.
+- Exclude login and registration pages where appropriate.
+- Exclude drafts and unpublished content.
+- Exclude deleted content.
+- Exclude duplicate canonical URLs.
+- Include accurate last modification dates when available.
+- Respect canonical URLs.
+
+Support sitemap index files and multiple sitemap files if the website grows beyond practical limits.
+
+## 4.2 Robots.txt
+
+Create a correct production-ready robots.txt.
+
+Requirements:
+
+- Allow crawling of public pages.
+- Block sensitive and unnecessary routes.
+- Do not accidentally block CSS, JavaScript, or required rendering assets.
+- Include the correct production sitemap URL.
+- Avoid blocking important public service pages.
+
+Do not use robots.txt as a substitute for authentication or access control.
+
+## 4.3 Canonical URLs
+
+Implement canonical tags across all indexable pages.
+
+Requirements:
+
+- Absolute production URLs.
+- Consistent HTTPS.
+- Correct domain normalization.
+- No conflicting canonical tags.
+- Correct handling of trailing slashes.
+- Canonicalization of duplicate URL variants.
+- Correct canonical tags for dynamic content.
+
+## 4.4 Indexing Controls
+
+Implement appropriate index/follow controls.
+
+Examples:
+
+- Public service pages: index, follow.
+- Published blogs: index, follow.
+- Draft blogs: not publicly accessible.
+- Admin pages: noindex, nofollow where appropriate.
+- User dashboard: noindex, nofollow.
+- Private pages: protected by authentication, not just noindex.
+
+Do not accidentally add noindex to important public pages.
+
+## 4.5 URL Structure
+
+Audit and improve URL consistency.
+
+Use clean, readable URLs.
+
+Examples:
+
+- `/puja/mahakaleshwar-puja`
+- `/kundli-making`
+- `/taxi-booking/ujjain-darshan`
+- `/taxi-booking/omkareshwar-darshan`
+- `/cab-booking`
+- `/blogs/topic-name`
+
+Preserve existing working URLs.
+
+If a URL must change, implement a proper permanent redirect and update internal links and canonical URLs.
+
+---
+
+# PHASE 5: STRUCTURED DATA AND SCHEMA MARKUP
+
+Implement Google-supported structured data where appropriate.
+
+Use JSON-LD and ensure it accurately represents visible page content.
+
+### Global Schemas
+
+- Organization.
+- WebSite.
+- WebPage.
+- BreadcrumbList.
+
+### Homepage
+
+- Organization.
+- WebSite.
+- Relevant business identity information.
+
+### Puja and Service Pages
+
+Use appropriate Service schema where the page represents a genuine service.
+
+Use Offer only when actual price and offer information are available and accurate.
+
+### Blog Pages
+
+- BlogPosting or Article.
+- Author information where available.
+- Publisher.
+- Date published.
+- Date modified.
+- Featured image.
+
+### FAQ Pages and Sections
+
+Use FAQPage structured data only when the page genuinely meets Google's current eligibility and content requirements.
+
+Do not assume FAQ schema guarantees a Google rich result.
+
+### Taxi and Cab Services
+
+Use relevant Service schema.
+
+Do not add fake ratings, prices, availability, or reviews.
+
+### Breadcrumbs
+
+Implement BreadcrumbList schema where appropriate.
+
+### Important Schema Rules
+
+- No fabricated information.
+- No fake reviews.
+- No misleading business addresses.
+- No fake aggregate ratings.
+- No unsupported claims.
+- No schema content that contradicts visible page content.
+- Validate JSON-LD syntax.
+- Avoid duplicate schema entities.
+
+Validate implementation with Google's Rich Results Test and Schema Markup Validator.
+
+---
+
+# PHASE 6: AEO — ANSWER ENGINE OPTIMIZATION
+
+Optimize the website so that search engines and answer engines can understand and extract accurate answers from its content.
+
+## 6.1 Answer-Focused Content
+
+For relevant service and informational pages, implement:
+
+- Clear question-based headings.
+- Direct answers immediately below questions.
+- Concise explanations.
+- Detailed supporting content.
+- Useful lists and tables.
+- Step-by-step instructions.
+- Definitions.
+- Relevant examples.
+
+Structure content so that users can find answers quickly.
+
+## 6.2 FAQ Optimization
+
+Build relevant FAQ sections for:
+
+- Puja Booking.
+- Individual Puja Services.
+- Kundli Making.
+- Taxi Booking.
+- Cab Booking.
+- Booking Process.
+- Contact and Support.
+- Travel-related services.
+
+Questions should be based on genuine user search intent.
+
+Examples:
+
+- How can I book a Puja in Ujjain?
+- How can I book a taxi for Ujjain Darshan?
+- Can I book a cab from Ujjain to Indore?
+- What information is required for Kundli Making?
+- How can I contact Poojan for booking assistance?
+
+Answers must reflect actual website functionality and service policies.
+
+Do not invent service guarantees.
+
+## 6.3 Featured Snippet Optimization
+
+Identify opportunities for:
+
+- Definition snippets.
+- List snippets.
+- Step-by-step snippets.
+- Comparison tables.
+- Direct question-answer content.
+
+Write helpful, concise, factual answers.
+
+Do not promise that a particular format will secure a featured snippet.
+
+## 6.4 Voice Search Optimization
+
+Optimize relevant content for conversational queries.
+
+Use natural-language questions and answers.
+
+Support Hindi and English search intent where appropriate.
+
+Avoid unnatural keyword repetition.
+
+---
+
+# PHASE 7: GEO — GENERATIVE ENGINE OPTIMIZATION
+
+Optimize website content and technical structure for discovery, interpretation, and potential citation by generative AI search systems.
+
+Target platforms include:
+
+- ChatGPT Search.
+- Perplexity.
+- Google AI Overviews.
+- Gemini.
+- Microsoft Copilot.
+- Other LLM-powered discovery tools.
+
+## 7.1 Entity and Brand Clarity
+
+Create consistent and accurate brand information across the website.
+
+Clearly communicate:
+
+- Brand name: Poojan.
+- What the website provides.
+- Available services.
+- Service locations.
+- Contact information.
+- Official website.
+- Relevant social profiles.
+- Business identity.
+
+Keep brand details consistent across page content and structured data.
+
+## 7.2 Topical Authority
+
+Build meaningful content clusters around:
+
+1. Puja Services.
+2. Ujjain Spiritual Tourism.
+3. Kundli and Vedic Astrology.
+4. Taxi and Local Sightseeing.
+5. Intercity Cab Services.
+6. Spiritual and Travel Guides.
+
+Create contextual links between related articles and services.
+
+For example:
+
+- Ujjain temple guide → Ujjain Darshan Taxi.
+- Mahakaleshwar information → relevant Puja services.
+- Kundli informational article → Kundli Making service.
+- Omkareshwar travel guide → Omkareshwar taxi service.
+
+Links must be relevant and genuinely useful.
+
+## 7.3 Content Trust and Authority
+
+Where appropriate, include:
+
+- Author information.
+- Author expertise and credentials where verified.
+- Editorial review information.
+- Last updated date.
+- Reliable references.
+- Sources for factual claims.
+- Clear distinction between informational content and promotional content.
+
+For religious and astrology-related content, distinguish traditional beliefs and interpretations from scientifically established facts.
+
+Do not fabricate experts, authors, citations, awards, or business achievements.
+
+## 7.4 AI-Friendly Content Structure
+
+Use:
+
+- Clear page titles.
+- Descriptive headings.
+- Concise summaries.
+- Structured lists.
+- Comparison tables where useful.
+- Question-answer sections.
+- Explicit service descriptions.
+- Accurate business information.
+
+Ensure important content is accessible in crawlable HTML rather than hidden only inside images or inaccessible client-side interactions.
+
+---
+
+# PHASE 8: IMPLEMENT llms.txt AND AI DISCOVERY FILES
+
+Create an `llms.txt` file at the website root:
+
+`https://yourdomain.com/llms.txt`
+
+Important: `llms.txt` is an emerging convention for providing AI systems with an overview of a website. It is not an official Google ranking factor and does not guarantee that any AI platform will crawl, index, or cite the website.
+
+### llms.txt Requirements
+
+Create a professionally structured file that explains:
+
+- Website name.
+- Official website URL.
+- Website purpose.
+- Brand description.
+- Main services.
+- Puja services.
+- Kundli Making.
+- Taxi Booking.
+- Long-Distance Cab Booking.
+- Important public pages.
+- Blog section.
+- Contact information.
+- Important informational resources.
+
+Add links to relevant public pages.
+
+Keep the information accurate and updated.
+
+Do not expose:
+
+- Private APIs.
+- Admin routes.
+- User data.
+- Internal documentation.
+- Authentication details.
+- Database information.
+- Environment variables.
+- Secret URLs.
+
+### Dynamic Generation
+
+If appropriate for the existing architecture, generate or update the file using a backend service when relevant public content changes.
+
+Alternatively, use a static generated file updated during the build or deployment process.
+
+Ensure the final file is accessible at the website root.
+
+### LLMs.txt Naming
+
+Use the recognized filename:
+
+`llms.txt`
+
+Do not create a non-standard `LLM.ts` file and assume it has any SEO or AI discovery effect.
+
+If a separate TypeScript utility is useful in the frontend architecture, it must be justified independently and must not violate the existing backend JavaScript-only requirement.
+
+## Additional Discovery Files
+
+Review the need for:
+
+- `robots.txt`.
+- XML sitemap.
+- Sitemap index.
+- RSS/Atom feed for published blogs, if useful.
+- Correct public metadata.
+- Public crawlable content.
+
+Do not create unnecessary files merely for SEO appearance.
+
+---
+
+# PHASE 9: DYNAMIC CONTENT SEO AND AUTOMATION
+
+SEO must stay updated when Admin changes website content.
+
+## 9.1 Dynamic Blog SEO
+
+Whenever Admin:
+
+- Creates a blog.
+- Updates a blog.
+- Publishes a blog.
+- Unpublishes a blog.
+- Deletes a blog.
+
+Ensure the correct metadata, canonical URL, sitemap, and public content are updated.
+
+## 9.2 Dynamic Puja SEO
+
+Whenever Admin creates, edits, publishes, unpublishes, or deletes a Puja:
+
+- Update relevant SEO metadata.
+- Update canonical URL.
+- Update sitemap entries.
+- Ensure correct indexing eligibility.
+- Preserve redirects when slugs change.
+
+## 9.3 Dynamic Service SEO
+
+Support dynamic SEO for:
+
+- Kundli Making.
+- Taxi Booking.
+- Cab Booking.
+- Other existing service modules.
+
+Do not expose disabled or unavailable services as active offers.
+
+## 9.4 Dynamic Homepage SEO
+
+Update homepage SEO configuration through the existing Admin Panel or dedicated SEO management module.
+
+## 9.5 Automated SEO Validation
+
+Implement a backend or admin-side validation mechanism to identify:
+
+- Missing titles.
+- Missing descriptions.
+- Duplicate titles.
+- Duplicate descriptions.
+- Missing canonical URLs.
+- Missing primary images.
+- Missing alt text.
+- Missing relevant schema.
+- Invalid slugs.
+- Broken internal links where detectable.
+
+Show actionable suggestions to Admin.
+
+Do not automatically modify important content without validation.
+
+---
+
+# PHASE 10: CONTENT OPTIMIZATION AND PROGRAMMATIC SEO
+
+Improve existing website content based on search intent.
+
+Do not rewrite everything blindly.
+
+Audit each important page and identify content gaps.
+
+## Content Improvements
+
+For relevant pages, add:
+
+- Unique page introduction.
+- Clear service explanation.
+- Benefits and use cases.
+- Process or booking instructions.
+- Relevant questions and answers.
+- Related services.
+- Contextual internal links.
+- Trust information.
+- Appropriate CTA.
+
+## Programmatic SEO
+
+Where genuinely useful, support location and route-specific landing pages.
+
+Examples:
+
+- Ujjain Darshan Taxi.
+- Omkareshwar Darshan Taxi.
+- Indore Visiting Taxi.
+- Ujjain to Indore Cab.
+- Ujjain to Omkareshwar Cab.
+
+But:
+
+- Each page must have unique, useful content.
+- Each route must correspond to an actually supported service.
+- Do not generate doorway pages.
+- Do not generate hundreds of near-identical pages.
+- Do not create empty location pages.
+- Do not publish automatically generated pages without content-quality checks.
+
+---
+
+# PHASE 11: IMAGE SEO
+
+Optimize all important website images.
+
+Implement:
+
+- Descriptive filenames where practical.
+- Accurate alt text.
+- Width and height attributes.
+- Responsive image sizes.
+- Modern image formats where supported.
+- Lazy loading for below-the-fold images.
+- Appropriate image compression.
+- Proper featured image metadata.
+- Open Graph images.
+
+For dynamic MongoDB content, allow Admin to provide image alt text through existing content management forms.
+
+Do not stuff keywords into image alt text.
+
+Alt text should describe the actual image and its purpose.
+
+Decorative images should use appropriate empty alt attributes.
+
+---
+
+# PHASE 12: TECHNICAL PERFORMANCE AND CORE WEB VITALS
+
+Optimize the complete website for real user performance.
+
+Audit:
+
+- Largest Contentful Paint (LCP).
+- Interaction to Next Paint (INP).
+- Cumulative Layout Shift (CLS).
+- First Contentful Paint.
+- Time to First Byte.
+- JavaScript bundle size.
+- Image sizes.
+- API response time.
+- Database query performance.
+
+Target Google's recommended Core Web Vitals thresholds:
+
+- LCP: 2.5 seconds or less.
+- INP: 200 milliseconds or less.
+- CLS: 0.1 or less.
+
+Implement improvements such as:
+
+- Image optimization.
+- Lazy loading.
+- Code splitting.
+- Route-level loading.
+- Reduced unused JavaScript.
+- Efficient API requests.
+- Proper caching.
+- Database indexes.
+- Server-side rendering or prerendering where required.
+
+Do not remove necessary functionality to improve a Lighthouse score.
+
+Measure before and after optimization.
+
+---
+
+# PHASE 13: RENDERING AND INDEXABILITY
+
+This is particularly important because the website contains dynamic MongoDB-backed pages.
+
+Inspect the current React rendering architecture.
+
+Determine whether important public pages are rendered in a way search engines can reliably discover.
+
+If necessary, implement a suitable SEO-friendly rendering strategy:
+
+- Server-side rendering.
+- Static generation.
+- Incremental static regeneration.
+- Prerendering.
+- Appropriate HTML snapshots.
+
+Choose the strategy compatible with the existing deployment architecture.
+
+Ensure:
+
+- Dynamic blog pages expose meaningful HTML.
+- Dynamic Puja pages expose meaningful HTML.
+- Service page content is crawlable.
+- Correct metadata exists in the initial HTML response where required.
+- Canonical tags are present.
+- Internal links are actual crawlable links.
+- Important content is not accessible only after user interaction.
+
+Do not migrate the entire application to a different framework without first proving that it is necessary.
+
+If a rendering migration is required, explain the impact and implement it carefully without breaking existing functionality.
+
+---
+
+# PHASE 14: LOCAL SEO AND GOOGLE BUSINESS PROFILE
+
+Improve local search visibility for relevant service locations.
+
+Target genuine business and service areas, including:
+
+- Ujjain.
+- Indore.
+- Nalkheda.
+- Omkareshwar.
+- Other locations genuinely supported by the business.
+
+Implement relevant location information across service pages.
+
+Ensure:
+
+- Consistent business name.
+- Consistent official contact details.
+- Consistent website URL.
+- Accurate business address where applicable.
+- Correct service-area information.
+- Relevant local business structured data only where eligible.
+- Location-specific service content.
+
+Review Google Business Profile optimization requirements.
+
+If Google Business Profile access is available, audit its public information. Otherwise, provide a checklist for manual configuration.
+
+Do not create fake locations or virtual offices.
+
+Do not claim a physical branch in an area without verification.
+
+---
+
+# PHASE 15: GOOGLE SEARCH CONSOLE AND BING WEBMASTER TOOLS
+
+Prepare the website for professional search monitoring.
+
+Review integration requirements for:
+
+### Google Search Console
+
+- Domain/property verification.
+- Sitemap submission.
+- Indexing reports.
+- URL Inspection.
+- Page indexing issues.
+- Core Web Vitals.
+- Search performance.
+- Search queries.
+- CTR.
+- Impressions.
+- Average position.
+
+### Bing Webmaster Tools
+
+- Website verification.
+- Sitemap submission.
+- Crawl diagnostics.
+- Indexing reports.
+- Search performance.
+
+If access credentials or account connections are unavailable, do not fabricate verification or submission results.
+
+Prepare exact instructions for the website owner to complete those steps.
+
+Do not expose verification tokens or credentials in public source code.
+
+---
+
+# PHASE 16: SEO MANAGEMENT AND REPORTING DASHBOARD
+
+Create or improve an Admin Panel SEO dashboard.
+
+Display available metrics and implementation health indicators:
+
+- Total indexable public pages.
+- Pages with SEO titles.
+- Pages missing SEO titles.
+- Pages missing meta descriptions.
+- Pages with canonical URLs.
+- Pages with schema markup.
+- Sitemap status.
+- Robots.txt status.
+- SEO configuration status.
+- Dynamic content SEO status.
+- Technical issues detected by internal validation.
+
+If Google Search Console or other analytics integrations are connected, display actual retrieved metrics.
+
+Do not invent organic traffic, rankings, impressions, clicks, or keyword positions.
+
+Clearly distinguish:
+
+- Actual external search performance data.
+- Internal SEO validation metrics.
+- Estimated metrics.
+- Unavailable metrics.
+
+---
+
+# PHASE 17: SECURITY AND IMPLEMENTATION CONSTRAINTS
+
+Maintain the existing project architecture.
+
+- Frontend: preserve existing React architecture.
+- Backend: Node.js + Express + JavaScript only.
+- Database: MongoDB/Mongoose.
+- Maintain `/frontend` and `/backend`.
+- Reuse existing API clients and services.
+- Keep secrets in environment variables.
+- Do not expose private information.
+- Protect Admin SEO APIs.
+- Validate all inputs.
+- Sanitize content appropriately.
+- Prevent injection vulnerabilities.
+- Do not expose admin-only SEO configuration.
+
+Never allow user-generated content to inject arbitrary JSON-LD or executable scripts into public pages.
+
+---
+
+# PHASE 18: MANDATORY SEO TESTING AND VALIDATION
+
+Do not consider SEO implementation complete without validation.
+
+## Technical SEO Tests
+
+- Every important public page has a valid title.
+- Every important public page has a relevant description.
+- Canonical URLs are correct.
+- Sitemap XML is valid.
+- Robots.txt is accessible.
+- No important pages are accidentally blocked.
+- Dynamic pages are discoverable.
+- No broken internal links.
+- No unexpected redirect chains.
+- No accidental noindex directives.
+- No duplicate canonical conflicts.
+
+## Structured Data Tests
+
+Validate:
+
+- Organization schema.
+- WebSite schema.
+- BreadcrumbList.
+- BlogPosting.
+- Service.
+- Other relevant schemas.
+
+Ensure structured data matches visible content.
+
+## Dynamic SEO Tests
+
+- Create a new blog and verify SEO output.
+- Publish a blog and verify sitemap inclusion.
+- Unpublish a blog and verify sitemap removal.
+- Update a Puja slug and verify redirect/canonical handling.
+- Update service metadata and verify the public page.
+- Update homepage SEO and verify rendered metadata.
+
+## Performance Tests
+
+Use:
+
+- Google PageSpeed Insights.
+- Lighthouse.
+- Chrome DevTools.
+- Core Web Vitals diagnostics.
+
+Test mobile and desktop.
+
+## AI Search Readiness Tests
+
+Check:
+
+- `llms.txt` accessibility.
+- Public page accessibility.
+- Clear entity information.
+- Crawlable content.
+- Structured data validity.
+- Source attribution in relevant informational content.
+- Internal topical links.
+
+Do not claim guaranteed inclusion in AI-generated answers.
+
+---
+
+# PHASE 19: FINAL NON-NEGOTIABLE REQUIREMENTS
+
+1. Deeply understand the entire existing website before coding.
+2. Audit every important frontend and backend module.
+3. Implement comprehensive Technical SEO.
+4. Implement On-Page SEO.
+5. Implement dynamic SEO across all relevant pages.
+6. Implement AEO.
+7. Implement GEO.
+8. Optimize for AI-powered search discovery.
+9. Research relevant keywords and map them to pages.
+10. Do not use keyword stuffing.
+11. Create and maintain `llms.txt`.
+12. Implement a dynamic XML sitemap.
+13. Implement a correct robots.txt.
+14. Implement appropriate JSON-LD structured data.
+15. Implement canonical URLs.
+16. Optimize existing blog and service content.
+17. Implement relevant local SEO.
+18. Optimize images and alt text.
+19. Improve Core Web Vitals.
+20. Ensure important dynamic pages are crawlable.
+21. Implement Admin-managed SEO settings.
+22. Maintain SEO when content is created, edited, published, or deleted.
+23. Avoid duplicate content and keyword cannibalization.
+24. Do not create fake reviews, business information, citations, or claims.
+25. Preserve all existing website functionality.
+26. Complete frontend and backend integration.
+27. Validate actual implementation before declaring completion.
+
+---
+
+# PHASE 20: FINAL DELIVERY REPORT
+
+After implementation, provide a detailed report containing:
+
+### A. Website Audit
+- Frontend architecture findings.
+- Backend architecture findings.
+- Existing SEO issues.
+- Technical limitations.
+
+### B. SEO Implementation
+- Technical SEO changes.
+- On-page SEO changes.
+- AEO implementation.
+- GEO implementation.
+- AI search readiness.
+- Keyword research and mapping.
+
+### C. Files and Architecture
+- Files created.
+- Files modified.
+- Components changed.
+- Backend routes and services changed.
+- Database models changed.
+- Configuration changes.
+
+### D. SEO Assets
+- Sitemap URL.
+- Robots.txt URL.
+- llms.txt URL.
+- Schema implementation.
+- Canonical URL strategy.
+
+### E. Performance
+- Before-and-after performance measurements where available.
+- Core Web Vitals findings.
+- Remaining performance issues.
+
+### F. Validation
+- SEO tests performed.
+- Structured data validation.
+- Dynamic metadata tests.
+- Sitemap validation.
+- Mobile and desktop tests.
+
+### G. External Setup Required
+List all tasks requiring access to:
+
+- Google Search Console.
+- Google Analytics.
+- Google Business Profile.
+- Bing Webmaster Tools.
+- Other external services.
+
+Clearly state which tasks were completed and which require owner action.
+
+### H. Remaining Work
+Provide any unresolved technical limitations or SEO opportunities.
+
+---
+
+# FINAL INSTRUCTION
+
+Start by deeply exploring and understanding my complete existing Poojan website, including every important frontend and backend module.
+
+Do not immediately start writing SEO code.
+
+First create a comprehensive audit and implementation strategy.
+
+Then implement the complete SEO + AEO + GEO + AI Search Optimization strategy across the entire website.
+
+I want a technically sound, scalable, dynamic, production-ready implementation that improves the website's ability to rank for relevant searches and become discoverable through search engines and AI-powered platforms.
+
+Do not just add keywords to pages. Build genuine topical authority, useful content, accurate structured data, excellent technical SEO, strong internal linking, and a reliable dynamic SEO architecture.
+
+**My ultimate goal is to maximize organic visibility, relevant keyword rankings, qualified website traffic, and discoverability across Google and AI-powered search platforms. Do everything technically and ethically possible to achieve this goal without compromising website quality, user experience, or existing functionality.**

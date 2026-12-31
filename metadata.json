@@ -1,0 +1,6 @@
+{
+  "name": "Ujjain Puja",
+  "description": "Book authentic traditional Hindu pujas and Vedic rituals in the sacred city of Ujjain, Madhya Pradesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

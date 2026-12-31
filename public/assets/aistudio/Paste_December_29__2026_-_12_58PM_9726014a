@@ -1,0 +1,1000 @@
+# Deep Frontend Analysis & Complete Backend Development – Existing Poojan Application
+
+Act as a **Principal Full-Stack Software Architect, Senior React Developer, Node.js Backend Engineer, MongoDB Database Architect, and API Integration Specialist**.
+
+You are working on my existing Poojan / Puja Booking Application.
+
+Your primary responsibility is to deeply analyze the entire existing frontend application, understand every feature and its requirements, and then build a complete, scalable, secure, production-ready backend using **Node.js with JavaScript, Express.js, MongoDB, JWT Authentication, and other necessary backend technologies**.
+
+After completing the backend, integrate every required API into the existing frontend and make the entire application fully dynamic and functional.
+
+This is an existing application. Do not create an unrelated application or unnecessarily redesign the existing frontend.
+
+# 1. PROJECT ARCHITECTURE – STRICT REQUIREMENT
+
+The complete project must have two separate folders at the root level:
+
+```text
+Poojan-Application/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── .env.example
+│   └── ...
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── models/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   ├── validators/
+│   │   └── app.js
+│   │
+│   ├── uploads/
+│   ├── server.js
+│   ├── package.json
+│   ├── .env.example
+│   └── ...
+│
+├── README.md
+└── .gitignore
+```
+
+Important requirements:
+
+- Frontend must exist exclusively inside `/frontend`.
+- Backend must exist exclusively inside `/backend`.
+- Do not mix frontend and backend files.
+- Do not place backend code inside the frontend directory.
+- Do not place frontend code inside the backend directory.
+- Both applications must have their own independent `package.json`.
+- Both applications must have separate environment configuration.
+- Both applications must be independently installable and runnable.
+
+# 2. PHASE 1 – COMPLETE FRONTEND DEEP ANALYSIS
+
+**This is the most important initial phase. Do not start backend development before completing this analysis.**
+
+Before writing any backend code, thoroughly inspect the entire existing frontend application.
+
+Do not limit your analysis to the main pages or visible components.
+
+Analyze every relevant file, folder, component, integration, library, dependency, and application workflow.
+
+## A. Complete Folder & File Analysis
+
+Inspect the entire frontend project structure.
+
+Analyze:
+
+- Every directory.
+- Every source file.
+- Every React component.
+- Every page.
+- Every layout.
+- Every custom hook.
+- Every utility function.
+- Every context provider.
+- Every state management implementation.
+- Every configuration file.
+- Every routing configuration.
+- Every environment variable.
+- Every asset and image.
+- Every reusable component.
+
+Understand the purpose and dependencies of each important file.
+
+Do not skip files simply because their names appear unimportant.
+
+## B. Technology Stack Analysis
+
+Identify and understand the technologies currently used.
+
+Analyze:
+
+- React version.
+- JavaScript or TypeScript usage.
+- Vite or other build tools.
+- React Router.
+- State management libraries.
+- API communication libraries.
+- Form handling libraries.
+- Validation libraries.
+- UI component libraries.
+- CSS frameworks.
+- Animation libraries.
+- Icon libraries.
+- Authentication-related packages.
+- Image upload packages.
+- Payment gateway integrations.
+- Other third-party libraries.
+
+For every dependency, understand:
+
+1. Why it is used.
+2. Where it is used.
+3. Which components depend on it.
+4. Whether it is still necessary.
+5. Whether it needs backend integration.
+
+Do not unnecessarily remove or replace existing dependencies.
+
+## C. Complete Page & Component Analysis
+
+Visit and inspect every existing frontend page.
+
+Analyze all:
+
+- Public pages.
+- Authentication pages.
+- Registration pages.
+- Login pages.
+- Admin dashboard pages.
+- User dashboard pages.
+- Management sections.
+- Forms.
+- Tables.
+- Modals.
+- Dropdowns.
+- Filters.
+- Search functionality.
+- Detail pages.
+- Booking workflows.
+- Payment workflows.
+- Profile sections.
+- Navigation menus.
+- Footer and header components.
+
+Understand exactly what every button, form, dropdown, navigation link, and action is expected to do.
+
+Identify every component that currently uses:
+
+- Static data.
+- Hardcoded information.
+- Dummy API responses.
+- Local arrays.
+- Mock JSON.
+- Placeholder content.
+
+Prepare a list of all data that must eventually come from MongoDB through backend APIs.
+
+## D. Existing Integrations Analysis
+
+Inspect every existing integration.
+
+Examples include:
+
+- Payment gateway.
+- Authentication.
+- Image upload.
+- Email services.
+- OTP verification.
+- External APIs.
+- Maps or location services.
+- Notification services.
+- Any other third-party integration.
+
+Understand the current implementation and identify which integrations require backend support.
+
+**Important:** Never expose secret API keys in frontend code.
+
+Any integration requiring a secret key must be handled securely through the backend.
+
+## E. Frontend Functionality Audit
+
+Prepare a detailed audit covering:
+
+| Area | What to Analyze |
+|---|---|
+| Authentication | Signup, login, logout, verification |
+| Authorization | Admin and user permissions |
+| Dashboard | All widgets and dynamic information |
+| User Management | User CRUD operations |
+| Pandit Management | Pandit CRUD operations |
+| Puja Management | Puja CRUD operations |
+| Category Management | Category CRUD operations |
+| Booking | Complete booking lifecycle |
+| Payments | Payment creation and verification |
+| Profile | Profile information and image |
+| Email | OTP and transactional emails |
+| Images | Upload, update and delete |
+| Navigation | All routes and protected pages |
+| Forms | Validation and submission |
+| State | Data fetching and synchronization |
+
+At the end of Phase 1, provide a clear frontend architecture report.
+
+The report must include:
+
+1. Existing frontend architecture.
+2. Complete list of pages and components.
+3. Existing dependencies and libraries.
+4. Existing integrations.
+5. Existing API calls, if any.
+6. All hardcoded and static data locations.
+7. Missing backend functionality.
+8. Required database entities.
+9. Required API endpoints.
+10. Potential frontend/backend integration issues.
+
+**Do not proceed based on assumptions. Understand the actual code before making architectural decisions.**
+
+# 3. PHASE 2 – BACKEND DEVELOPMENT FROM SCRATCH
+
+After completing the frontend analysis, develop the complete backend using the following technologies.
+
+## Required Backend Technology Stack
+
+- Node.js.
+- JavaScript (ES Modules or the project's appropriate JavaScript module system).
+- Express.js.
+- MongoDB.
+- Mongoose.
+- JWT Authentication.
+- bcrypt.
+- dotenv.
+- CORS.
+- Cookie Parser, if required.
+- Multer for file uploads, if required.
+- Nodemailer for email communication.
+- Express Validator or Joi/Zod-compatible backend validation.
+- Helmet.
+- Express Rate Limit.
+- Other necessary and compatible libraries.
+
+**STRICT REQUIREMENT: Backend must be written entirely in JavaScript.**
+
+Do not use:
+
+- TypeScript.
+- `.ts` files.
+- `.tsx` files.
+- TypeScript-specific syntax.
+- TypeScript-only backend configurations.
+
+All backend source files must use `.js`.
+
+## A. Backend Architecture
+
+Create a clean, modular, maintainable backend architecture.
+
+Separate responsibilities into:
+
+- Configuration.
+- Database connection.
+- Models.
+- Controllers.
+- Routes.
+- Middleware.
+- Services.
+- Utilities.
+- Validators.
+- Error handling.
+
+Use proper MVC architecture with a service layer wherever beneficial.
+
+Do not write the entire backend in one file.
+
+## B. MongoDB Database Integration
+
+Use MongoDB as the primary database.
+
+Requirements:
+
+1. Connect MongoDB using Mongoose.
+2. Use environment variables for the MongoDB connection string.
+3. Create properly structured schemas.
+4. Define relationships using ObjectId references.
+5. Add appropriate indexes.
+6. Add unique constraints where necessary.
+7. Implement proper schema validation.
+8. Handle database connection errors.
+9. Handle duplicate records.
+10. Implement safe database operations.
+
+Example:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/poojan
+JWT_SECRET=your_secure_secret
+JWT_EXPIRES_IN=7d
+FRONTEND_URL=http://localhost:5173
+```
+
+Create a separate `.env.example` file.
+
+Never overwrite existing production database configuration.
+
+Do not use mock databases or temporary in-memory storage.
+
+# 4. PHASE 3 – IDENTIFY AND IMPLEMENT ALL BACKEND MODULES
+
+Use the actual frontend analysis to identify every required backend module.
+
+At a minimum, inspect and implement the following modules wherever the existing frontend requires them:
+
+### A. Authentication & Authorization
+
+- User registration.
+- User login.
+- Admin login.
+- JWT authentication.
+- Logout.
+- Email OTP verification.
+- Resend OTP.
+- Password hashing.
+- Forgot password.
+- Reset password.
+- Protected routes.
+- Role-based access control.
+- Account activation/deactivation.
+- User session validation.
+
+Admin registration must not be publicly available.
+
+Admin credentials must be initialized securely through environment-based seeding.
+
+### B. User Management
+
+- Create user.
+- Get all users.
+- Get user details.
+- Update user.
+- Update profile image.
+- Change password.
+- Activate/deactivate user.
+- Delete user.
+
+### C. Pandit Management
+
+- Add Pandit.
+- Get all Pandits.
+- Get Pandit details.
+- Update Pandit.
+- Update profile image.
+- Manage availability.
+- Activate/deactivate Pandit.
+- Delete Pandit.
+
+### D. Puja Management
+
+- Add Puja.
+- Get all Pujas.
+- Get Puja details.
+- Get Puja by slug.
+- Update Puja.
+- Delete Puja.
+- Upload feature image.
+- Manage Puja information.
+- Associate Pujas with categories.
+
+### E. Category Management
+
+- Add Category.
+- Get all Categories.
+- Get Category details.
+- Update Category.
+- Delete Category.
+- Fetch Pujas by Category.
+- Maintain Category-Puja relationships.
+
+### F. Booking Management
+
+Analyze the existing booking workflow and implement the complete backend.
+
+Support the existing functionality for:
+
+- Create booking.
+- Get user bookings.
+- Get booking details.
+- Get all bookings for admin.
+- Update booking status.
+- Confirm booking.
+- Cancel booking.
+- Complete booking.
+- Booking history.
+
+Do not invent new booking fields unnecessarily. Follow the existing frontend requirements.
+
+### G. Payment Management
+
+Analyze the existing payment gateway integration.
+
+Implement the necessary secure backend APIs for:
+
+- Payment order creation.
+- Payment verification.
+- Payment status.
+- Payment transaction records.
+- Payment failure handling.
+- Payment callbacks or webhooks, where supported.
+
+Never trust payment success information coming only from the frontend.
+
+Verify payment signatures and gateway transaction status on the backend.
+
+Preserve existing payment gateway functionality and configuration.
+
+### H. Dashboard APIs
+
+Implement all APIs required by the existing admin and user dashboards.
+
+Dashboard data must be calculated using actual database records.
+
+Examples:
+
+- Total users.
+- Active users.
+- Inactive users.
+- Total Pandits.
+- Total Pujas.
+- Total categories.
+- Total bookings.
+- Pending bookings.
+- Confirmed bookings.
+- Completed bookings.
+- Revenue and payment statistics, if supported by the existing application.
+
+Do not return hardcoded dashboard numbers.
+
+### I. Email & Notification Services
+
+Analyze existing email functionality.
+
+Implement required services for:
+
+- Registration OTP.
+- Email verification.
+- Resend OTP.
+- Password reset.
+- Booking confirmation.
+- Other existing transactional emails.
+
+Use environment variables for SMTP credentials.
+
+Keep email templates reusable and professional.
+
+# 5. PHASE 4 – COMPLETE API DEVELOPMENT
+
+Create all APIs required by the frontend.
+
+Follow REST API conventions.
+
+Example structure:
+
+```text
+/api/v1/auth
+/api/v1/users
+/api/v1/admin
+/api/v1/pandits
+/api/v1/pujas
+/api/v1/categories
+/api/v1/bookings
+/api/v1/payments
+/api/v1/dashboard
+```
+
+These are suggested route prefixes. Adjust them according to the actual frontend architecture.
+
+For every endpoint:
+
+1. Define the correct HTTP method.
+2. Implement the route.
+3. Implement its controller.
+4. Implement the required service logic.
+5. Add authentication middleware where necessary.
+6. Add authorization middleware where necessary.
+7. Validate request parameters and body.
+8. Connect with MongoDB.
+9. Return consistent JSON responses.
+10. Handle errors properly.
+
+Use appropriate HTTP status codes.
+
+Do not create unnecessary duplicate APIs.
+
+# 6. PHASE 5 – COMPLETE FRONTEND API INTEGRATION
+
+After completing the backend, integrate every required backend API into the existing frontend.
+
+This phase is mandatory.
+
+Do not stop after creating the backend.
+
+## A. API Configuration
+
+Create a centralized API configuration.
+
+Example:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+```
+
+Use a centralized Axios instance or the existing API communication library.
+
+Configure:
+
+- Base URL.
+- Request interceptors.
+- Response interceptors.
+- Authentication headers.
+- Error handling.
+- Token expiration handling.
+
+Never hardcode API URLs across multiple components.
+
+## B. Replace All Static Data
+
+Identify every location where static or dummy data is currently used.
+
+Replace it with actual backend API integration.
+
+Examples:
+
+- User lists.
+- Pandit lists.
+- Puja listings.
+- Categories.
+- Dashboard statistics.
+- Booking information.
+- User profiles.
+- Booking history.
+- Payment status.
+
+All information must be dynamically fetched from MongoDB.
+
+## C. Complete CRUD Integration
+
+Every Create, Read, Update, and Delete operation must work end-to-end.
+
+For example:
+
+Admin adds a new Pandit:
+
+Frontend Form → Backend API → Controller → Service → MongoDB → API Response → Frontend Update.
+
+Apply the same workflow to all applicable modules.
+
+## D. Authentication Integration
+
+Connect the frontend authentication screens with the backend.
+
+Ensure:
+
+- Signup works.
+- Login works.
+- Email OTP verification works.
+- Resend OTP works.
+- Admin login works.
+- Protected routes work.
+- Role-based redirects work.
+- Logout works.
+- Expired sessions are handled correctly.
+
+Follow the existing authentication UX wherever possible.
+
+## E. State Management
+
+Analyze the existing state management system.
+
+Reuse it if suitable.
+
+Ensure:
+
+- API responses update the UI.
+- Data remains synchronized.
+- Loading states work.
+- Errors are handled.
+- Stale data is refreshed when necessary.
+- Duplicate API calls are avoided where practical.
+
+## F. Image Upload Integration
+
+Integrate all required image upload functionality.
+
+Support:
+
+- User profile picture.
+- Pandit profile picture.
+- Puja feature image.
+- Category image, if applicable.
+
+Requirements:
+
+- Image preview.
+- File type validation.
+- File size validation.
+- Upload progress where supported.
+- Image update.
+- Old image cleanup where safe.
+- Proper error handling.
+
+Use the existing image storage provider if already integrated. Otherwise, choose a suitable storage solution without introducing unnecessary infrastructure.
+
+# 7. PHASE 6 – SECURITY & PRODUCTION READINESS
+
+Implement security throughout the application.
+
+Backend:
+
+- JWT authentication.
+- Secure password hashing.
+- Input validation.
+- CORS configuration.
+- Helmet security headers.
+- Rate limiting.
+- Secure file uploads.
+- Protected admin APIs.
+- MongoDB injection prevention.
+- Environment variable protection.
+- Centralized error handling.
+- Secure cookie settings, if cookies are used.
+- Proper token expiry and invalidation strategy.
+
+Frontend:
+
+- Protected routes.
+- Secure handling of authentication tokens.
+- No secret API keys.
+- Proper unauthorized access handling.
+- Form validation.
+- Error boundaries where appropriate.
+
+Never rely exclusively on frontend authorization.
+
+Every sensitive operation must be protected on the backend.
+
+# 8. PHASE 7 – COMPLETE TESTING & VERIFICATION
+
+After implementation, test the entire application.
+
+Do not assume that an API works simply because the server starts successfully.
+
+Test:
+
+### Frontend
+
+- Every page.
+- Every form.
+- Every button.
+- Every navigation link.
+- Every dropdown.
+- Every modal.
+- Every table action.
+- Every API integration.
+- Every loading and error state.
+
+### Backend
+
+- All API endpoints.
+- Authentication.
+- Authorization.
+- MongoDB operations.
+- Validation.
+- File uploads.
+- Email services.
+- Payment verification.
+- Error handling.
+
+### Integration
+
+Verify that frontend and backend communicate correctly.
+
+Check:
+
+- CORS errors.
+- Network errors.
+- Incorrect API URLs.
+- Missing request headers.
+- Invalid response handling.
+- Token issues.
+- Database connection issues.
+- Image URL issues.
+- Data synchronization problems.
+
+Also check:
+
+- Browser console errors.
+- Backend terminal errors.
+- Failed network requests.
+- React rendering errors.
+- Dependency conflicts.
+- Build errors.
+
+Fix all errors identified during testing.
+
+# 9. DEVELOPMENT & EXECUTION REQUIREMENTS
+
+Both frontend and backend must run independently.
+
+Example:
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Backend:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Create appropriate scripts in both package.json files.
+
+Ensure Node.js compatibility and avoid unnecessary dependency upgrades that could break the existing application.
+
+# 10. FINAL PROJECT DOCUMENTATION
+
+Create a comprehensive README.md containing:
+
+1. Project overview.
+2. Project folder structure.
+3. Frontend technology stack.
+4. Backend technology stack.
+5. Installation instructions.
+6. Environment variable configuration.
+7. MongoDB setup.
+8. Admin initialization instructions.
+9. Frontend execution commands.
+10. Backend execution commands.
+11. API endpoint documentation.
+12. Authentication workflow.
+13. Payment integration instructions.
+14. Image upload configuration.
+15. Troubleshooting instructions.
+
+Also create `.env.example` separately inside frontend and backend.
+
+# 11. FINAL EXECUTION RULES – VERY IMPORTANT
+
+Follow this exact development sequence:
+
+**Step 1:** Deeply analyze the complete existing frontend.
+
+**Step 2:** Understand every page, component, dependency, library, integration, workflow, and data requirement.
+
+**Step 3:** Prepare a complete frontend audit and backend requirements report.
+
+**Step 4:** Design the backend architecture and MongoDB database schemas based on the actual frontend requirements.
+
+**Step 5:** Develop the complete backend using Node.js, JavaScript, Express.js, MongoDB, Mongoose, JWT, and other necessary technologies.
+
+**Step 6:** Implement all required backend APIs.
+
+**Step 7:** Connect every required API with the existing frontend.
+
+**Step 8:** Replace all mock, static, and hardcoded application data with real database-driven data wherever applicable.
+
+**Step 9:** Test all frontend pages, backend APIs, and complete application workflows.
+
+**Step 10:** Fix all identified bugs and provide final documentation.
+
+## NON-NEGOTIABLE CONDITIONS
+
+- Analyze first. Develop second.
+- Backend must be JavaScript only.
+- Frontend and backend must remain in separate root-level folders.
+- MongoDB must be the actual database.
+- Every required API must be integrated with the frontend.
+- All CRUD operations must work.
+- All forms must save real database information.
+- All listings must fetch real database information.
+- All dashboard statistics must be dynamic.
+- All authentication and authorization must work.
+- Existing frontend UI and design must be preserved.
+- Existing working integrations must not be broken.
+- Do not use mock data or fake API responses.
+- Do not leave unfinished buttons or placeholder functionality.
+- Do not skip any existing page or feature.
+- Do not claim completion without testing.
+
+**FINAL OBJECTIVE:**
+
+Transform the existing frontend-only or partially integrated Poojan application into a complete, fully functional, dynamic, secure, database-driven full-stack application.
+
+The final application must have a clean `/frontend` and `/backend` architecture, a complete JavaScript-based Node.js backend, MongoDB database integration, secure JWT authentication, and complete API integration across every relevant frontend page and component.
+
+Work directly in the existing project. Preserve what already works, identify what is missing, implement what is required, and verify everything end-to-end.
+
+# CRITICAL DEVELOPMENT INSTRUCTIONS – MUST FOLLOW THROUGHOUT THE PROJECT
+
+These instructions are mandatory and must be followed throughout the entire development process.
+
+## 1. Frontend Preservation – Strictly Preserve Existing UI
+
+The existing frontend is already designed and developed. Your responsibility is to make it fully functional by developing and integrating the backend.
+
+**Do not redesign, rebuild, replace, or unnecessarily modify the existing frontend UI.**
+
+Strict requirements:
+
+- Preserve the existing UI design.
+- Preserve the existing layout and page structure.
+- Preserve existing colors, typography, spacing, and styling.
+- Preserve existing animations and transitions.
+- Preserve existing responsive behavior.
+- Preserve existing navigation and routing.
+- Preserve existing reusable components.
+- Preserve existing forms, tables, cards, modals, and dashboard layouts.
+- Do not replace existing components with newly generated alternatives without a genuine technical requirement.
+- Do not remove existing features or functionality unnecessarily.
+
+Only make changes that are necessary for:
+
+1. Backend API integration.
+2. Dynamic data fetching.
+3. Form submission and database operations.
+4. Authentication and authorization.
+5. State management and data synchronization.
+6. Loading, success, and error handling.
+7. Fixing existing frontend bugs that prevent functionality.
+
+If any frontend modification is necessary, make the smallest possible change while preserving the original design and user experience.
+
+**The objective is to connect the existing frontend with a complete backend, not to redesign the application.**
+
+## 2. Backend Must Be 100% JavaScript – No TypeScript
+
+The entire backend must be developed using:
+
+- Node.js.
+- JavaScript.
+- Express.js.
+- MongoDB.
+- Mongoose.
+- JWT.
+- Other required JavaScript-compatible libraries.
+
+This is a strict technical requirement.
+
+**Do not use TypeScript anywhere in the backend.**
+
+Mandatory rules:
+
+- All backend source files must use `.js`.
+- All controllers must be written in JavaScript.
+- All routes must be written in JavaScript.
+- All models must be written in JavaScript.
+- All middleware must be written in JavaScript.
+- All services and utilities must be written in JavaScript.
+- Use JavaScript-compatible configurations.
+- Do not create `.ts` or `.tsx` backend files.
+- Do not introduce TypeScript compiler configurations.
+- Do not use TypeScript-specific syntax or types.
+
+Use a clean and modular JavaScript backend architecture.
+
+The frontend's existing technology stack must remain unchanged unless a specific compatibility issue requires a minimal modification.
+
+## 3. Complete End-to-End Frontend & Backend Integration
+
+Creating backend APIs alone does not mean the task is complete.
+
+Every relevant frontend feature must be connected to its corresponding backend API and tested successfully.
+
+Mandatory requirements:
+
+- Every form must submit actual data to the backend.
+- Every listing must fetch actual data from MongoDB.
+- Every table action must perform its actual backend operation.
+- Every Add button must create a database record.
+- Every Edit button must update the correct database record.
+- Every Delete button must delete or safely deactivate the correct record.
+- Every search and filter must work with actual application data.
+- Every dashboard must display dynamic database-driven information.
+- Every profile must fetch and update actual user information.
+- Every image upload must be properly integrated.
+- Every authentication screen must communicate with backend authentication APIs.
+- Every protected route must verify authorization.
+- Every booking-related action must be connected to the backend.
+- Every payment-related operation must use secure backend verification.
+
+### Required Integration Workflow
+
+Follow this complete workflow for every feature:
+
+Frontend Component
+→ API Service
+→ Backend API Route
+→ Authentication / Authorization Middleware
+→ Controller
+→ Service Layer
+→ MongoDB Database
+→ API Response
+→ Frontend State Update
+→ Updated UI
+
+Do not leave any feature partially integrated.
+
+Do not use:
+
+- Mock API responses.
+- Hardcoded database records.
+- Static dashboard statistics.
+- Dummy form submissions.
+- Local arrays as substitutes for actual database records.
+- Fake success messages.
+- Placeholder API integrations.
+
+When an operation succeeds, update the frontend with the actual backend response.
+
+When an operation fails, display an appropriate error message.
+
+## 4. Mandatory Audit Before Development
+
+Before implementing anything, complete a detailed audit of the existing project.
+
+**Do not immediately start creating backend files or modifying frontend components.**
+
+First:
+
+1. Inspect the complete frontend folder structure.
+2. Analyze every relevant source file.
+3. Understand all pages and components.
+4. Identify every frontend integration.
+5. Analyze all installed libraries and dependencies.
+6. Understand existing authentication and authorization.
+7. Identify all forms and their data requirements.
+8. Identify every static, mock, or hardcoded data source.
+9. Identify all required MongoDB collections and relationships.
+10. Prepare the complete backend API requirements.
+11. Identify potential compatibility and integration issues.
+
+After completing the analysis, prepare a detailed architecture and implementation report.
+
+The report must clearly explain:
+
+- What already exists.
+- What is working.
+- What is partially implemented.
+- What is missing.
+- What needs backend development.
+- What needs API integration.
+- What frontend changes are necessary.
+- What database models are required.
+- What APIs need to be developed.
+
+Only after completing and understanding this report should you begin implementation.
+
+Do not create duplicate components, duplicate APIs, duplicate database models, or unnecessary architecture.
+
+## 5. Final Quality Assurance – No Incomplete Features
+
+Before declaring the project complete, perform complete end-to-end testing.
+
+Verify every relevant frontend page, component, form, button, listing, dashboard, API endpoint, and database operation.
+
+Confirm that:
+
+- Existing UI remains intact.
+- Backend is entirely JavaScript.
+- Frontend and backend are in separate folders.
+- MongoDB connection works.
+- Authentication works.
+- Authorization works.
+- All APIs work.
+- All frontend integrations work.
+- All CRUD operations work.
+- All dynamic data is fetched correctly.
+- All errors are handled properly.
+- No important functionality is left unfinished.
+
+If something is not working, fix it before reporting completion.
+
+**Never claim a feature is complete simply because its UI or backend API has been created. It is complete only when the entire frontend-to-backend-to-database workflow has been successfully implemented and verified.**
+

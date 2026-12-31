@@ -1,0 +1,920 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Activity,
+  AlertCircle,
+  ArrowRightLeft,
+  CheckCircle2,
+  ExternalLink,
+  FileSearch,
+  Globe,
+  ListChecks,
+  Loader2,
+  RefreshCw,
+  Save,
+  SearchCheck,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { Seo } from '../../components/common/Seo';
+import { useAppContext } from '../../context/AppContext';
+import { useSeoConfig } from '../../context/SeoConfigContext';
+import { seoApi } from '../../services/seoApi';
+import { WebsiteUrlsTab } from '../../components/admin/seo/WebsiteUrlsTab';
+import { AutomationQueueTab } from '../../components/admin/seo/AutomationQueueTab';
+import { ProvidersSettingsTab } from '../../components/admin/seo/ProvidersSettingsTab';
+import {
+  DEFAULT_STATIC_PAGE_OVERRIDES,
+  SEO_KEYWORD_MAP,
+  evaluateMetaLength,
+} from '../../utils/seoRules';
+import type {
+  AeoGeoOverview,
+  PageSeoOverride,
+  SeoAuditRecord,
+  SeoSchemaType,
+  SeoSettings,
+  SlugRedirectRecord,
+  WebsiteSeoDashboard,
+} from '../../types/seo';
+
+type SeoTab =
+  | 'overview'
+  | 'urls'
+  | 'audits'
+  | 'aeo-geo'
+  | 'queue'
+  | 'providers'
+  | 'pages'
+  | 'redirects'
+  | 'keywords';
+
+const SCHEMA_TYPE_OPTIONS: SeoSchemaType[] = [
+  'WebPage',
+  'Service',
+  'CollectionPage',
+  'FAQPage',
+  'AboutPage',
+  'ContactPage',
+  'Article',
+  'BlogPosting',
+];
+
+function createEmptyOverride(path: string, label: string, schemaType: SeoSchemaType): PageSeoOverride {
+  return {
+    path,
+    label,
+    metaTitle: '',
+    metaDescription: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    schemaType,
+    noIndex: false,
+    noFollow: false,
+  };
+}
+
+function formatTimestamp(ts?: string | null): string {
+  if (!ts) return 'Never';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return 'Never';
+  return d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+export function AdminSeoPage() {
+  const { showToast } = useAppContext();
+  const { refreshSettings } = useSeoConfig();
+  const backendEnabled = seoApi.isEnabled();
+
+  const [tab, setTab] = useState<SeoTab>('overview');
+  const [loading, setLoading] = useState<boolean>(backendEnabled);
+  const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [dashboard, setDashboard] = useState<WebsiteSeoDashboard | null>(null);
+  const [audits, setAudits] = useState<SeoAuditRecord[]>([]);
+  const [aeoGeo, setAeoGeo] = useState<AeoGeoOverview | null>(null);
+  const [auditSeverityFilter, setAuditSeverityFilter] = useState<string>('ALL');
+
+  const [settings, setSettings] = useState<SeoSettings>({
+    siteName: 'Ujjain Puja',
+    siteUrl: 'https://ujjayini-pooja.sosapient.in',
+    defaultTitleSuffix: 'Ujjain Puja',
+    defaultDescription:
+      'Explore traditional Vedic pujas, Janam Kundli making, local sightseeing taxi requests, and long-distance cab booking in Ujjain, Madhya Pradesh.',
+    defaultOgImage: '',
+    twitterHandle: '',
+    locale: 'en_IN',
+    contactPhone: '',
+    contactEmail: '',
+    verifiedStreetAddress: '',
+    verifiedPostalCode: '',
+    serviceAreas: ['Ujjain', 'Indore', 'Nalkheda', 'Omkareshwar'],
+    robotsTxtExtra: '',
+    llmsTxtIntro: '',
+    gscPropertyUrl: '',
+    bingSiteUrl: '',
+    automation: {
+      autoSyncEnabled: true,
+      autoSitemapEnabled: true,
+      autoAeoGeoEnabled: true,
+      autoSubmitOnPublish: false,
+      autoAuditEnabled: false,
+      jobBatchSize: 10,
+      maxJobRetries: 3,
+    },
+    pageOverrides: DEFAULT_STATIC_PAGE_OVERRIDES.map((p) =>
+      createEmptyOverride(p.path, p.label, p.schemaType)
+    ),
+  });
+  const [serviceAreasText, setServiceAreasText] = useState('Ujjain, Indore, Nalkheda, Omkareshwar');
+  const [selectedOverridePath, setSelectedOverridePath] = useState<string>('/');
+
+  const [redirects, setRedirects] = useState<SlugRedirectRecord[]>([]);
+  const [newRedirect, setNewRedirect] = useState<{
+    entityType: 'PUJA' | 'BLOG' | 'PAGE';
+    oldSlug: string;
+    newSlug: string;
+    targetPath: string;
+  }>({
+    entityType: 'PUJA',
+    oldSlug: '',
+    newSlug: '',
+    targetPath: '/pujas/',
+  });
+
+  const mergePageOverrides = (incoming: PageSeoOverride[] = []): PageSeoOverride[] => {
+    const map = new Map(incoming.map((item) => [item.path, item]));
+    const base = DEFAULT_STATIC_PAGE_OVERRIDES.map((def) => {
+      const existing = map.get(def.path);
+      return existing
+        ? { ...createEmptyOverride(def.path, def.label, def.schemaType), ...existing }
+        : createEmptyOverride(def.path, def.label, def.schemaType);
+    });
+    const extras = incoming.filter(
+      (item) => !DEFAULT_STATIC_PAGE_OVERRIDES.some((def) => def.path === item.path)
+    );
+    return [...base, ...extras];
+  };
+
+  const loadAll = useCallback(async () => {
+    if (!backendEnabled) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const [settingsRes, dashRes, auditsRes, aeoRes, redirectsRes] = await Promise.all([
+        seoApi.getAdminSettings(),
+        seoApi.getDashboard(),
+        seoApi.listAudits(),
+        seoApi.getAeoGeo(),
+        seoApi.listAdminRedirects(),
+      ]);
+      if (settingsRes.data) {
+        setSettings({
+          ...settingsRes.data,
+          pageOverrides: mergePageOverrides(settingsRes.data.pageOverrides),
+        });
+        setServiceAreasText((settingsRes.data.serviceAreas ?? []).join(', '));
+      }
+      setDashboard(dashRes.data ?? null);
+      setAudits(auditsRes.data ?? []);
+      setAeoGeo(aeoRes.data ?? null);
+      setRedirects(redirectsRes.data ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load Website SEO & Indexing dashboard.');
+    } finally {
+      setLoading(false);
+    }
+  }, [backendEnabled]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const handleSyncAllUrls = async () => {
+    if (!backendEnabled) return;
+    setSyncing(true);
+    try {
+      const res = await seoApi.syncAllUrls();
+      showToast({
+        type: 'success',
+        title: 'All URLs Synchronized',
+        description: res.message || `Synced ${res.data.syncedCount} URLs.`,
+      });
+      await loadAll();
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Sync Failed',
+        description: err instanceof Error ? err.message : 'Unable to synchronize URLs.',
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleRunFullAudit = async () => {
+    if (!backendEnabled) return;
+    setSyncing(true);
+    try {
+      const res = await seoApi.runPersistentAudit({ scope: 'FULL' });
+      showToast({ type: 'success', title: 'Audit Completed', description: res.message });
+      await loadAll();
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Audit Failed',
+        description: err instanceof Error ? err.message : 'Unable to run audit.',
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleRefreshAeoGeo = async () => {
+    if (!backendEnabled) return;
+    setSyncing(true);
+    try {
+      const res = await seoApi.refreshAeoGeo();
+      setAeoGeo(res.data ?? null);
+      showToast({ type: 'success', title: 'AEO / GEO Refreshed', description: res.message });
+      await loadAll();
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Refresh Failed',
+        description: err instanceof Error ? err.message : 'Unable to refresh AEO/GEO analysis.',
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleSaveSettings = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!backendEnabled) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const payload: Partial<SeoSettings> = {
+        ...settings,
+        serviceAreas: serviceAreasText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      };
+      const res = await seoApi.updateAdminSettings(payload);
+      if (res.data) {
+        setSettings({
+          ...res.data,
+          pageOverrides: mergePageOverrides(res.data.pageOverrides),
+        });
+      }
+      await refreshSettings();
+      await loadAll();
+      showToast({
+        type: 'success',
+        title: 'Settings Saved',
+        description: 'Global defaults, provider properties, automation rules, and page overrides updated.',
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save SEO settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const activeOverride =
+    settings.pageOverrides.find((o) => o.path === selectedOverridePath) ??
+    settings.pageOverrides[0];
+
+  const updateActiveOverride = (patch: Partial<PageSeoOverride>) => {
+    if (!activeOverride) return;
+    setSettings((prev) => ({
+      ...prev,
+      pageOverrides: prev.pageOverrides.map((ov) =>
+        ov.path === activeOverride.path ? { ...ov, ...patch } : ov
+      ),
+    }));
+  };
+
+  const handleCreateRedirect = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!backendEnabled) return;
+    try {
+      await seoApi.createAdminRedirect({
+        entityType: newRedirect.entityType,
+        oldSlug: newRedirect.oldSlug.trim().toLowerCase(),
+        newSlug: newRedirect.newSlug.trim().toLowerCase(),
+        targetPath: newRedirect.targetPath.trim(),
+        statusCode: 301,
+      });
+      setNewRedirect({ entityType: 'PUJA', oldSlug: '', newSlug: '', targetPath: '/pujas/' });
+      const res = await seoApi.listAdminRedirects();
+      setRedirects(res.data ?? []);
+      showToast({ type: 'success', title: 'Redirect Saved', description: 'Permanent 301 redirect rule added.' });
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Failed to Add Redirect',
+        description: err instanceof Error ? err.message : 'Check slug and target path formatting.',
+      });
+    }
+  };
+
+  const handleDeleteRedirect = async (id: string) => {
+    try {
+      await seoApi.deleteAdminRedirect(id);
+      setRedirects((prev) => prev.filter((r) => r.id !== id));
+      showToast({ type: 'info', title: 'Redirect Removed' });
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Delete Failed',
+        description: err instanceof Error ? err.message : 'Could not delete redirect.',
+      });
+    }
+  };
+
+  const titleState = evaluateMetaLength(activeOverride?.metaTitle ?? '', 30, 65);
+  const descState = evaluateMetaLength(activeOverride?.metaDescription ?? '', 70, 160);
+  const latestAudit = audits[0] ?? null;
+  const filteredAuditIssues = (latestAudit?.issues ?? []).filter((issue) =>
+    auditSeverityFilter === 'ALL' ? true : issue.severity === auditSeverityFilter
+  );
+
+  return (
+    <>
+      <Seo
+        title="Website SEO & Indexing Management | Admin | Ujjain Puja"
+        description="Dynamic website indexing, reindexing, sitemap automation, persistent SEO audits, AEO/GEO readiness, and search engine provider management."
+        canonicalPath="/admin/website-seo"
+        noIndex
+      />
+
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35251D]">
+              Website SEO &amp; Indexing Management
+            </h1>
+            <p className="text-sm text-[#665045] mt-1">
+              Centralized URL registry, genuine search-engine submission status, persistent audits, AEO/GEO readiness, and automated background workflows.
+            </p>
+          </div>
+          {backendEnabled && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSyncAllUrls()}
+                disabled={syncing || loading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                Sync All URLs
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRunFullAudit()}
+                disabled={syncing || loading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FAF7F2] disabled:opacity-50 text-xs font-semibold text-[#35251D] cursor-pointer"
+              >
+                <SearchCheck className="w-3.5 h-3.5 text-[#E87516]" />
+                Run Full Audit
+              </button>
+            </div>
+          )}
+        </div>
+
+        {!backendEnabled && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Backend database connection is not active in this preview. Static fallback discovery files (
+            <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>) are active. Connect the Node.js + MongoDB backend for live URL registry sync, persistent audits, background jobs, and provider API calls.
+          </div>
+        )}
+
+        {error && (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-[#E5DDD0] pb-3">
+          {(
+            [
+              { id: 'overview', label: 'Overview', icon: SearchCheck },
+              { id: 'urls', label: 'URL Registry', icon: ListChecks },
+              { id: 'audits', label: 'SEO Audits', icon: AlertCircle },
+              { id: 'aeo-geo', label: 'AEO & GEO', icon: Sparkles },
+              { id: 'queue', label: 'Jobs & History', icon: Activity },
+              { id: 'providers', label: 'Providers & Settings', icon: Globe },
+              { id: 'pages', label: 'Page Overrides', icon: FileSearch },
+              { id: 'redirects', label: 'Slug Redirects', icon: ArrowRightLeft },
+              { id: 'keywords', label: 'Keyword Map', icon: CheckCircle2 },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                tab === id
+                  ? 'bg-[#701F27] text-white'
+                  : 'bg-white border border-[#E5DDD0] text-[#35251D] hover:border-[#E87516]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-sm text-[#665045]">
+            <Loader2 className="w-5 h-5 animate-spin text-[#E87516]" />
+            Loading Website SEO &amp; Indexing dashboard...
+          </div>
+        ) : (
+          <>
+            {/* Overview */}
+            {tab === 'overview' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                  {[
+                    { label: 'Total Tracked URLs', value: dashboard?.counts.totalUrls ?? DEFAULT_STATIC_PAGE_OVERRIDES.length },
+                    { label: 'Indexable (Published)', value: dashboard?.counts.indexableUrls ?? '—' },
+                    { label: 'Submitted (Not Verified)', value: dashboard?.counts.submittedUrls ?? '—' },
+                    { label: 'Verified Indexed (GSC)', value: dashboard?.counts.verifiedIndexedUrls ?? '—' },
+                    { label: 'Pending / Failed', value: dashboard ? `${dashboard.counts.pendingUrls} / ${dashboard.counts.failedUrls}` : '—' },
+                  ].map((card) => (
+                    <div key={card.label} className="bg-white border border-[#E5DDD0] rounded-xl p-4">
+                      <p className="text-[11px] text-[#665045]">{card.label}</p>
+                      <p className="font-display text-2xl font-bold text-[#35251D] tabular-nums mt-1">
+                        {card.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { label: 'Missing SEO', value: dashboard?.counts.missingSeoUrls ?? '—' },
+                    { label: 'Excluded / Noindex', value: dashboard?.counts.excludedUrls ?? '—' },
+                    { label: 'Missing Alt / Schema', value: dashboard ? `${dashboard.counts.missingAltTextUrls} / ${dashboard.counts.missingSchemaUrls}` : '—' },
+                    { label: 'Avg AEO / GEO Score', value: dashboard ? `${dashboard.scores.averageAeoScore} / ${dashboard.scores.averageGeoScore}` : '—' },
+                  ].map((card) => (
+                    <div key={card.label} className="bg-[#FAF7F2] border border-[#E5DDD0] rounded-xl p-4">
+                      <p className="text-[11px] text-[#665045]">{card.label}</p>
+                      <p className="font-display text-xl font-bold text-[#701F27] tabular-nums mt-1">
+                        {card.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950">
+                  <strong>Indexing Integrity Guarantee:</strong>{' '}
+                  {dashboard?.honestyNotice ||
+                    'Submitted URLs are never counted as indexed. Verified Indexed reflects only URLs confirmed by Google Search Console URL Inspection API.'}
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-4">
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3">
+                    <h2 className="font-display text-base font-semibold text-[#35251D]">Automation Timestamps</h2>
+                    <dl className="grid grid-cols-2 gap-3 text-xs">
+                      <div><dt className="text-[#665045]">Last Full Sync</dt><dd className="font-medium text-[#35251D]">{formatTimestamp(dashboard?.timestamps.lastFullSyncAt)}</dd></div>
+                      <div><dt className="text-[#665045]">Last Sitemap Generated</dt><dd className="font-medium text-[#35251D]">{formatTimestamp(dashboard?.timestamps.lastSitemapGeneratedAt)}</dd></div>
+                      <div><dt className="text-[#665045]">Last Provider Submit</dt><dd className="font-medium text-[#35251D]">{formatTimestamp(dashboard?.timestamps.lastIndexingSubmittedAt)}</dd></div>
+                      <div><dt className="text-[#665045]">Last Full Audit</dt><dd className="font-medium text-[#35251D]">{formatTimestamp(dashboard?.timestamps.lastFullAuditAt)}</dd></div>
+                      <div><dt className="text-[#665045]">Last Build Sync</dt><dd className="font-medium text-[#35251D]">{formatTimestamp(dashboard?.timestamps.lastBuildSyncAt)}</dd></div>
+                      <div><dt className="text-[#665045]">Background Queue</dt><dd className="font-medium text-[#35251D]">{dashboard ? `${dashboard.jobs.pending} pending · ${dashboard.jobs.failed} failed` : '—'}</dd></div>
+                    </dl>
+                  </div>
+
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3">
+                    <h2 className="font-display text-base font-semibold text-[#35251D]">Discovery Endpoints</h2>
+                    <div className="grid grid-cols-2 gap-2.5 text-xs">
+                      {[
+                        { label: 'robots.txt', href: '/robots.txt' },
+                        { label: 'sitemap.xml', href: '/sitemap.xml' },
+                        { label: 'llms.txt', href: '/llms.txt' },
+                        { label: 'rss.xml', href: '/rss.xml' },
+                      ].map((f) => (
+                        <a
+                          key={f.label}
+                          href={f.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-xl border border-[#E5DDD0] p-3 hover:border-[#E87516] bg-[#FAF7F2] font-mono font-semibold text-[#701F27] inline-flex items-center justify-between"
+                        >
+                          {f.label}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* URL Registry */}
+            {tab === 'urls' && (
+              <WebsiteUrlsTab backendEnabled={backendEnabled} onMutated={() => void loadAll()} />
+            )}
+
+            {/* Persistent SEO Audits */}
+            {tab === 'audits' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((sev) => (
+                      <button
+                        key={sev}
+                        type="button"
+                        onClick={() => setAuditSeverityFilter(sev)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                          auditSeverityFilter === sev
+                            ? 'bg-[#701F27] text-white'
+                            : 'bg-white border border-[#E5DDD0] text-[#35251D]'
+                        }`}
+                      >
+                        {sev}
+                      </button>
+                    ))}
+                  </div>
+                  {latestAudit && (
+                    <span className="text-xs text-[#665045]">
+                      Latest audit checked {latestAudit.summary.urlsChecked} URL(s) on {formatTimestamp(latestAudit.completedAt)}
+                    </span>
+                  )}
+                </div>
+
+                <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+                  {!latestAudit ? (
+                    <p className="p-6 text-sm text-[#665045]">
+                      No persistent audit stored yet. Click <strong>Run Full Audit</strong> to inspect all tracked URLs.
+                    </p>
+                  ) : filteredAuditIssues.length === 0 ? (
+                    <p className="p-6 text-sm text-emerald-800">
+                      No issues found for severity filter <strong>{auditSeverityFilter}</strong>.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#EFE6D8]">
+                      {filteredAuditIssues.map((issue, idx) => (
+                        <div key={`${issue.code}-${idx}`} className="p-4 flex flex-wrap items-start justify-between gap-3 text-xs">
+                          <div className="space-y-1 max-w-2xl">
+                            <p className="font-semibold text-[#35251D]">{issue.message}</p>
+                            <p className="font-mono text-[11px] text-[#701F27]">{issue.path}</p>
+                            {issue.suggestedFix && (
+                              <p className="text-[#665045]">Suggested fix: {issue.suggestedFix}</p>
+                            )}
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                              issue.severity === 'CRITICAL'
+                                ? 'bg-rose-100 text-rose-800'
+                                : issue.severity === 'HIGH'
+                                  ? 'bg-orange-100 text-orange-800'
+                                  : issue.severity === 'MEDIUM'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-stone-100 text-stone-700'
+                            }`}
+                          >
+                            {issue.severity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* AEO & GEO */}
+            {tab === 'aeo-geo' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-[#35251D]">
+                      Factual AEO &amp; GEO Readiness
+                    </h2>
+                    <p className="text-xs text-[#665045]">
+                      Grounded strictly in published website copy and configured service areas (Ujjain, Indore, Nalkheda, Omkareshwar). Zero fabricated FAQs or credentials.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!backendEnabled || syncing}
+                    onClick={() => void handleRefreshAeoGeo()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" /> Refresh AEO / GEO
+                  </button>
+                </div>
+
+                <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+                  {!aeoGeo || aeoGeo.pages.length === 0 ? (
+                    <p className="p-6 text-sm text-[#665045]">Run Sync All URLs to calculate factual AEO/GEO readiness scores.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs min-w-[780px]">
+                        <thead className="bg-[#FAF7F2] text-[#665045] uppercase tracking-wider text-[10px]">
+                          <tr>
+                            <th className="px-4 py-3">Page</th>
+                            <th className="px-4 py-3">AEO Score</th>
+                            <th className="px-4 py-3">GEO Score</th>
+                            <th className="px-4 py-3">Detected Areas</th>
+                            <th className="px-4 py-3">Top Recommendations</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EFE6D8]">
+                          {aeoGeo.pages.map((p) => (
+                            <tr key={p.path} className="align-top">
+                              <td className="px-4 py-3">
+                                <p className="font-semibold text-[#35251D]">{p.title}</p>
+                                <p className="font-mono text-[11px] text-[#701F27]">{p.path}</p>
+                              </td>
+                              <td className="px-4 py-3 tabular-nums font-semibold text-[#35251D]">{p.aeoScore}/100</td>
+                              <td className="px-4 py-3 tabular-nums font-semibold text-[#35251D]">{p.geoScore}/100</td>
+                              <td className="px-4 py-3 text-[#665045]">{p.geoServiceAreas.join(', ') || '—'}</td>
+                              <td className="px-4 py-3 text-[#665045] max-w-sm">
+                                {[...p.aeoRecommendations, ...p.geoRecommendations].slice(0, 2).join(' · ') || 'No issues detected'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Jobs & History */}
+            {tab === 'queue' && (
+              <AutomationQueueTab backendEnabled={backendEnabled} onMutated={() => void loadAll()} />
+            )}
+
+            {/* Providers & Settings */}
+            {tab === 'providers' && (
+              <ProvidersSettingsTab
+                backendEnabled={backendEnabled}
+                settings={settings}
+                setSettings={setSettings}
+                serviceAreasText={serviceAreasText}
+                setServiceAreasText={setServiceAreasText}
+                providers={dashboard?.providers ?? []}
+                saving={saving}
+                onSave={handleSaveSettings}
+                onMutated={() => void loadAll()}
+              />
+            )}
+
+            {/* Page Overrides */}
+            {tab === 'pages' && activeOverride && (
+              <div className="grid lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-3 space-y-1">
+                  {settings.pageOverrides.map((ov) => (
+                    <button
+                      key={ov.path}
+                      type="button"
+                      onClick={() => setSelectedOverridePath(ov.path)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                        ov.path === activeOverride.path
+                          ? 'bg-[#701F27] text-white font-semibold'
+                          : 'text-[#35251D] hover:bg-[#FAF7F2]'
+                      }`}
+                    >
+                      <p>{ov.label || ov.path}</p>
+                      <p className={`font-mono text-[10px] ${ov.path === activeOverride.path ? 'text-white/80' : 'text-[#665045]'}`}>
+                        {ov.path}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+
+                <form onSubmit={handleSaveSettings} className="lg:col-span-8 bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-[#35251D]">{activeOverride.label || activeOverride.path}</h2>
+                    <p className="text-xs font-mono text-[#665045]">{activeOverride.path}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="ov-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                      Meta Title ({activeOverride.metaTitle.length}/65 · {titleState})
+                    </label>
+                    <input
+                      id="ov-title"
+                      value={activeOverride.metaTitle}
+                      onChange={(e) => updateActiveOverride({ metaTitle: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ov-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                      Meta Description ({activeOverride.metaDescription.length}/160 · {descState})
+                    </label>
+                    <textarea
+                      id="ov-desc"
+                      rows={3}
+                      value={activeOverride.metaDescription}
+                      onChange={(e) => updateActiveOverride({ metaDescription: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="ov-focus" className="block text-xs font-medium text-[#35251D] mb-1">Primary Focus Keyword</label>
+                      <input
+                        id="ov-focus"
+                        value={activeOverride.focusKeyword}
+                        onChange={(e) => updateActiveOverride({ focusKeyword: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="ov-schema" className="block text-xs font-medium text-[#35251D] mb-1">Schema Type</label>
+                      <select
+                        id="ov-schema"
+                        value={activeOverride.schemaType}
+                        onChange={(e) => updateActiveOverride({ schemaType: e.target.value as SeoSchemaType })}
+                        className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                      >
+                        {SCHEMA_TYPE_OPTIONS.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-6 text-xs">
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={activeOverride.noIndex}
+                        onChange={(e) => updateActiveOverride({ noIndex: e.target.checked })}
+                        className="accent-[#701F27]"
+                      />
+                      noindex
+                    </label>
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={activeOverride.noFollow}
+                        onChange={(e) => updateActiveOverride({ noFollow: e.target.checked })}
+                        className="accent-[#701F27]"
+                      />
+                      nofollow
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={saving || !backendEnabled}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+                  >
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    Save Page Overrides
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* Redirects */}
+            {tab === 'redirects' && (
+              <div className="space-y-5">
+                <form onSubmit={handleCreateRedirect} className="bg-white border border-[#E5DDD0] rounded-2xl p-5 grid sm:grid-cols-12 gap-3 items-end">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="rd-type" className="block text-[11px] font-medium text-[#35251D] mb-1">Type</label>
+                    <select
+                      id="rd-type"
+                      value={newRedirect.entityType}
+                      onChange={(e) => setNewRedirect({ ...newRedirect, entityType: e.target.value as 'PUJA' | 'BLOG' | 'PAGE' })}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-xs"
+                    >
+                      <option value="PUJA">PUJA</option>
+                      <option value="BLOG">BLOG</option>
+                      <option value="PAGE">PAGE</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label htmlFor="rd-old" className="block text-[11px] font-medium text-[#35251D] mb-1">Old Slug</label>
+                    <input
+                      id="rd-old"
+                      required
+                      value={newRedirect.oldSlug}
+                      onChange={(e) => setNewRedirect({ ...newRedirect, oldSlug: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label htmlFor="rd-new" className="block text-[11px] font-medium text-[#35251D] mb-1">New Slug</label>
+                    <input
+                      id="rd-new"
+                      required
+                      value={newRedirect.newSlug}
+                      onChange={(e) => setNewRedirect({ ...newRedirect, newSlug: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label htmlFor="rd-target" className="block text-[11px] font-medium text-[#35251D] mb-1">Target Path</label>
+                    <input
+                      id="rd-target"
+                      required
+                      value={newRedirect.targetPath}
+                      onChange={(e) => setNewRedirect({ ...newRedirect, targetPath: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-xs font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-1">
+                    <button
+                      type="submit"
+                      disabled={!backendEnabled}
+                      className="w-full px-3 py-2 rounded-lg bg-[#E87516] hover:bg-[#C8600D] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </form>
+
+                <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+                  {redirects.length === 0 ? (
+                    <p className="p-6 text-sm text-[#665045]">
+                      No slug redirect rules recorded yet. Redirects are created automatically when a Puja or Blog slug changes.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#EFE6D8]">
+                      {redirects.map((r) => (
+                        <div key={r.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                          <div>
+                            <span className="font-semibold text-[#701F27] mr-2">{r.entityType}</span>
+                            <span className="font-mono text-[#35251D]">{r.oldSlug}</span>
+                            <span className="mx-2 text-[#665045]">→</span>
+                            <span className="font-mono text-[#35251D]">{r.targetPath}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteRedirect(r.id)}
+                            className="inline-flex items-center gap-1 text-rose-700 hover:underline cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Keyword Map */}
+            {tab === 'keywords' && (
+              <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+                <div className="p-5 border-b border-[#EFE6D8]">
+                  <h2 className="font-display text-lg font-semibold text-[#35251D]">Keyword-to-Page Strategy</h2>
+                  <p className="text-xs text-[#665045] mt-1">
+                    Each public route targets a distinct search intent with zero keyword cannibalization.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs min-w-[720px]">
+                    <thead className="bg-[#FAF7F2] text-[#665045] uppercase tracking-wider text-[10px]">
+                      <tr>
+                        <th className="px-4 py-3">Page</th>
+                        <th className="px-4 py-3">Route</th>
+                        <th className="px-4 py-3">Intent</th>
+                        <th className="px-4 py-3">Primary Keyword</th>
+                        <th className="px-4 py-3">Supporting Keywords</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFE6D8]">
+                      {SEO_KEYWORD_MAP.map((row) => (
+                        <tr key={row.path}>
+                          <td className="px-4 py-3 font-semibold text-[#35251D]">{row.pageName}</td>
+                          <td className="px-4 py-3 font-mono text-[#701F27]">{row.path}</td>
+                          <td className="px-4 py-3 text-[#665045]">{row.intent}</td>
+                          <td className="px-4 py-3 text-[#35251D]">{row.primaryKeyword}</td>
+                          <td className="px-4 py-3 text-[#665045]">{row.secondaryKeywords.join(', ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </>
+  );
+}

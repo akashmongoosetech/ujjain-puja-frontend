@@ -1,0 +1,1181 @@
+# Task: Build a Complete Kundli Making Service and Booking Management System in the Existing Poojan Website
+
+I want to introduce a completely new service section called **Kundli Making** in my existing Poojan website.
+
+This must be a complete, professional, SEO-friendly, dynamic service page with its own dedicated route, header navigation, footer navigation, informative content, attractive images, FAQs, a Kundli request form, Cashfree payment integration, and complete Admin Panel management.
+
+The Kundli Making service must be fully integrated with the existing frontend, backend, authentication system, MongoDB database, and Cashfree payment gateway.
+
+This is a new service module, not just a simple informational page.
+
+**IMPORTANT: Before implementing anything, deeply analyze the existing project architecture, frontend, backend, routing, authentication, Cashfree integration, booking/payment models, Admin Panel, and UI design system. Reuse existing functionality wherever possible. Do not create duplicate payment systems, authentication systems, or unnecessary components.**
+
+---
+
+# 1. Mandatory Existing Project Requirements
+
+Follow these instructions strictly:
+
+- Preserve the existing public website design and branding.
+- Preserve the existing header, footer, typography, colors, buttons, layouts, and responsive behavior.
+- Add the Kundli Making section without disturbing existing pages.
+- Do not redesign unrelated pages.
+- Use the existing React frontend and routing architecture.
+- Backend must use Node.js, Express.js, and JavaScript only.
+- All backend files must use `.js`. Do not introduce TypeScript into the backend.
+- Use the existing MongoDB/Mongoose database.
+- Reuse existing JWT authentication and authorization.
+- Reuse the existing Cashfree integration if it is already implemented.
+- Maintain the existing `/frontend` and `/backend` folder structure.
+- All data must be dynamically saved and retrieved from MongoDB.
+- Do not use mock data, fake payments, hardcoded requests, or placeholder APIs.
+
+# 2. New Public Website Section — Kundli Making
+
+Add a new navigation item named:
+
+**Kundli Making**
+
+Add it in both:
+
+1. Main website Header / Navigation Menu.
+2. Website Footer.
+
+Create a completely separate public page with its own route.
+
+Suggested route:
+
+`/kundli-making`
+
+Follow the existing routing conventions.
+
+Requirements:
+
+- The page must be accessible from the header and footer.
+- The page must work after direct URL navigation and browser refresh.
+- It must be responsive across desktop, tablet, and mobile.
+- It must have its own SEO metadata.
+- It must not interfere with existing Puja booking routes or other pages.
+
+# 3. Kundli Making Landing Page — Complete Content and Design
+
+Create a visually attractive, professional, traditional Indian astrology-inspired landing page.
+
+The design should reflect the spiritual and traditional identity of the Poojan website.
+
+Use an elegant combination of:
+- Traditional Indian astrology elements.
+- Kundli / Janam Kundli illustrations.
+- Zodiac symbols.
+- Horoscope-inspired graphics.
+- Subtle Indian traditional patterns.
+- Premium typography.
+- Attractive banners and images.
+- Modern responsive layouts.
+
+Do not make the page look like a generic template.
+
+## 3.1 Hero Section / Banner
+
+Create an attractive hero section at the top of the page.
+
+Include:
+
+- Large heading: "Get Your Personalized Janam Kundli"
+- Supporting heading about accurate birth-chart preparation.
+- Short and engaging description.
+- Attractive Kundli/astrology-themed background image or illustration.
+- Clear Call-to-Action button: "Create Your Kundli"
+- Secondary CTA: "Explore Benefits"
+- Starting price display: ₹500.
+
+The primary CTA should smoothly navigate or scroll to the Kundli request form.
+
+Use a relevant, high-quality image that matches the traditional Indian astrology theme.
+
+## 3.2 Introduction — What Is Kundli?
+
+Add an informative section explaining:
+
+- What is Janam Kundli?
+- How is a Kundli created?
+- What information is used to prepare a Kundli?
+- What are Lagna, Rashi, Nakshatra, and planetary positions?
+- Why birth date, exact birth time, and birthplace matter?
+
+Write meaningful, well-structured, engaging content.
+
+## 3.3 Why Should You Get Your Kundli Made?
+
+Create a detailed section explaining the traditional uses of Kundli.
+
+Include topics such as:
+
+- Understanding birth-chart details.
+- Traditional astrological interpretation.
+- Understanding planetary positions.
+- Understanding Rashi, Lagna, and Nakshatra.
+- Marriage compatibility and Kundli matching.
+- Career and professional guidance.
+- Education-related astrological guidance.
+- Traditional understanding of important life periods.
+- Personal and spiritual reflection.
+
+Present these as traditional astrology-based interpretations, not scientifically guaranteed predictions or assured outcomes.
+
+## 3.4 Benefits of Kundli Making
+
+Create attractive content cards with relevant illustrations or images.
+
+Explain the traditional benefits, including:
+
+1. Understanding your birth chart.
+2. Learning about planetary placements.
+3. Understanding your zodiac sign and Nakshatra.
+4. Marriage compatibility assessment.
+5. Traditional career-related interpretations.
+6. Understanding important astrological periods.
+7. Personalized astrological consultation preparation.
+8. Better understanding of traditional Vedic astrology.
+
+Use meaningful descriptions for each card.
+
+## 3.5 How Our Kundli Making Process Works
+
+Create a step-by-step section:
+
+1. Login to your account.
+2. Fill in your birth details.
+3. Submit your Kundli request.
+4. Pay ₹500 securely through Cashfree.
+5. Our team receives your request.
+6. Your Kundli is prepared.
+7. Your completed Kundli is delivered through the available delivery method.
+
+Use icons, illustrations, or visual step indicators.
+
+Do not claim automated Kundli generation if the service is actually handled manually.
+
+## 3.6 Information Required for Kundli
+
+Explain the information required:
+
+- First Name.
+- Last Name.
+- Date of Birth.
+- Exact Time of Birth.
+- AM / PM.
+- Place of Birth.
+
+Explain why accurate birth details are important.
+
+## 3.7 Why Choose Poojan for Kundli Making?
+
+Create a professional section explaining the service benefits.
+
+Include points such as:
+
+- Simple online request process.
+- Personalized birth details.
+- Secure online payment.
+- Dedicated request tracking.
+- Human support.
+- Traditional astrology-oriented service.
+- Transparent pricing.
+- Convenient online booking.
+
+Do not make unsupported claims about guaranteed accuracy or guaranteed life outcomes.
+
+## 3.8 Gallery / Astrology Images
+
+Add multiple relevant images throughout the Kundli Making page.
+
+Image themes can include:
+
+- Traditional Janam Kundli charts.
+- Vedic astrology illustrations.
+- Zodiac signs.
+- Planetary symbols.
+- Astrologer working with a Kundli.
+- Traditional Indian astrology books.
+- Horoscope charts.
+- Spiritual and astrology-themed visuals.
+
+Requirements:
+
+- Use high-quality, relevant images.
+- Maintain image aspect ratios.
+- Use proper alt text.
+- Use responsive image layouts.
+- Avoid duplicate images.
+- Use lazy loading where appropriate.
+- Do not introduce broken or unrelated image links.
+
+Use available image assets or reliable image sources compatible with the existing project.
+
+## 3.9 Frequently Asked Questions (FAQs)
+
+Create a detailed FAQ section with an accordion interface.
+
+Include at least 12–15 useful FAQs, such as:
+
+1. What is a Janam Kundli?
+2. Why should I get my Kundli made?
+3. What details are required to create a Kundli?
+4. Why is the exact birth time important?
+5. What if I do not know my exact birth time?
+6. Can I request a Kundli online?
+7. What is the price of Kundli Making?
+8. How much does Kundli Making cost?
+9. How can I pay for Kundli Making?
+10. How long does it take to prepare a Kundli?
+11. How will I receive my completed Kundli?
+12. Can I track my Kundli request?
+13. Can I ask a specific question while requesting a Kundli?
+14. Can I update my birth details after submitting the request?
+15. How can I contact the Poojan team?
+
+Answers should be meaningful and consistent with the actual service workflow.
+
+Do not invent delivery timelines. If the timeline is not established, display a suitable message explaining that the team will communicate the expected delivery time after reviewing the request.
+
+Store FAQs dynamically if the existing application has a CMS or admin-managed content system. Otherwise, use a maintainable structured content configuration and explain the implementation.
+
+## 3.10 Final Call-to-Action Section
+
+At the bottom of the page, add an attractive CTA:
+
+"Get Your Personalized Kundli Today"
+
+Include:
+
+- Short description.
+- ₹500 price.
+- Create Your Kundli button.
+
+The CTA should take the user to the request form.
+
+---
+
+# 4. Kundli Making Request Form
+
+Create a complete Kundli Making request form on the dedicated Kundli Making page.
+
+The form must be connected to the real backend and MongoDB.
+
+**Login is mandatory. Only authenticated users can submit a Kundli request.**
+
+## 4.1 Authentication Requirements
+
+If a user is not logged in:
+
+- Do not allow access to the final submission process.
+- Display a clear login-required message.
+- Redirect the user to the existing login page.
+- Preserve the return URL `/kundli-making` and form continuation context where safely supported.
+- After successful login, allow the user to return and complete the request.
+- Never create a Kundli request for an unauthenticated user.
+
+Use the existing authentication system. Do not create a new login system.
+
+## 4.2 Form Fields
+
+Create the following fields:
+
+### Personal Details
+
+1. First Name
+   - Required.
+   - Text input.
+
+2. Last Name
+   - Required.
+   - Text input.
+
+Use the authenticated user's profile details to prefill the form where available, but allow the user to edit them if the business workflow permits.
+
+### Birth Details
+
+3. Date of Birth
+   - Required.
+   - Use a date picker.
+   - Prevent future birth dates.
+   - Validate reasonable date ranges.
+
+4. Time of Birth
+   - Required.
+   - Use a suitable time input.
+
+5. AM / PM
+   - Required.
+   - Provide separate AM and PM selection if using a 12-hour time input.
+
+6. Place of Birth
+   - Required.
+   - Text input.
+   - Allow city, state, and country.
+   - Provide useful examples/placeholders.
+
+### Additional Query
+
+7. Your Question / Additional Information
+   - Optional.
+   - Multiline textarea.
+   - Allow the user to mention any specific question or details related to their Kundli.
+   - Apply a reasonable maximum length and validation.
+
+### User Information
+
+Associate the request with the authenticated user's MongoDB user ID.
+
+Fetch the user's registered email/mobile information from the authenticated account where available.
+
+Do not trust a user ID sent by the frontend. Obtain the authenticated user from the backend JWT middleware.
+
+## 4.3 Form Validation
+
+Implement complete frontend and backend validation:
+
+- First Name required.
+- Last Name required.
+- Date of Birth required and valid.
+- Date of Birth cannot be in the future.
+- Time of Birth required.
+- AM/PM required.
+- Place of Birth required.
+- Additional question optional.
+- Prevent empty submissions.
+- Display clear inline validation errors.
+- Disable submission while processing.
+- Prevent duplicate submissions.
+- Sanitize all user inputs.
+
+## 4.4 Price
+
+The default Kundli Making price must be:
+
+<escape>₹500 INR</escape>
+
+Important rules:
+
+- Every new Kundli request should use the current configured price.
+- Store the price in the database with the request.
+- Store currency as `INR`.
+- Calculate the amount on the backend.
+- Never trust an amount sent by the frontend.
+- Do not hardcode the price in multiple components.
+- Centralize the service pricing configuration.
+- Make it possible for an authorized admin to change the price in the future through a dynamic service setting, if practical within the existing architecture.
+- Existing requests must retain their original agreed price even if the service price changes later.
+
+---
+
+# 5. Payment Integration — Cashfree
+
+After the user fills out the Kundli Making form and submits it, redirect them to a dedicated payment step/page.
+
+Suggested route:
+
+`/kundli-making/payment/:requestId`
+
+The payment amount must be ₹500 INR by default.
+
+Use the existing Cashfree integration if already implemented.
+
+Do not create duplicate Cashfree configuration or payment modules.
+
+## 5.1 Payment Workflow
+
+Implement this exact workflow:
+
+1. User opens the Kundli Making page.
+2. User logs in if not already authenticated.
+3. User fills out the complete Kundli request form.
+4. Frontend submits the form to the backend.
+5. Backend validates all information.
+6. Backend fetches the configured Kundli Making price.
+7. Backend creates a Kundli request with `PENDING_PAYMENT` status.
+8. Backend creates a Cashfree order for the correct amount.
+9. Backend returns the required payment session information.
+10. Frontend redirects to the payment step and opens Cashfree checkout.
+11. User completes payment through Cashfree.
+12. Backend verifies the payment directly with Cashfree.
+13. Backend processes the verified payment and updates the request.
+14. Only after successful verification, mark payment as `PAID`.
+15. Change Kundli request status to `NEW`.
+16. Redirect the user to the payment success / request confirmation page.
+17. Display the request ID and payment reference.
+
+## 5.2 Payment Failure / Pending Handling
+
+If payment fails, is cancelled, or remains pending:
+
+- Do not mark the payment as Paid.
+- Do not mark the Kundli request as New/Paid.
+- Keep the request in `PENDING_PAYMENT` or an appropriate failed-payment state.
+- Display a meaningful error message.
+- Provide a Retry Payment option.
+- Reuse the same request instead of creating duplicate Kundli requests during retries.
+- Create and track payment attempts properly.
+- Ensure duplicate callbacks and webhook events cannot create duplicate confirmations.
+
+## 5.3 Cashfree Security
+
+- Create Cashfree orders from the backend only.
+- Never expose the Cashfree Secret Key in frontend code.
+- Verify payment status directly using Cashfree's backend API.
+- Implement Cashfree webhook signature verification using the raw request body and official verification procedure.
+- Make webhook processing idempotent.
+- Verify order ID, amount, currency, and payment status.
+- Do not trust frontend callbacks as final proof of payment.
+- Do not allow users to manually mark payments as successful.
+- Prevent users from accessing another user's request/payment.
+- Use the existing Sandbox and Production configuration.
+- Test in Sandbox before production deployment.
+
+Official documentation:
+
+https://www.cashfree.com/docs/api-reference/overview
+
+Use the current official Cashfree documentation for API endpoints, checkout initialization, API version, webhook signature verification, and supported payment methods. Do not guess deprecated request formats.
+
+## 5.4 Payment Success Page
+
+Create a separate success page or integrate with the existing confirmation design.
+
+Suggested route:
+
+`/kundli-making/success/:requestId`
+
+Display:
+
+- Payment Successful.
+- Kundli Request ID.
+- Customer Name.
+- Date of Birth.
+- Birth Time.
+- Place of Birth.
+- Amount Paid.
+- Payment Status.
+- Cashfree Transaction Reference.
+- Request Status: New.
+- Confirmation message.
+- Button to view My Kundli Requests.
+
+Always fetch the real request and verified payment status from the backend.
+
+Do not show success based only on URL query parameters or frontend state.
+
+---
+
+# 6. User Dashboard — My Kundli Requests
+
+Add a new section in the existing user dashboard/profile area:
+
+**My Kundli Requests**
+
+Authenticated users should be able to:
+
+- View all their Kundli requests.
+- View request details.
+- View payment status.
+- View current processing status.
+- View submission date.
+- View request ID.
+- View the additional question submitted.
+- View completed/delivered details when available.
+
+Display status using clear badges or status indicators.
+
+Suggested statuses:
+
+- Pending Payment
+- New
+- Processing
+- Completed
+- Delivered
+- Cancelled
+
+Users must only be able to see their own Kundli requests.
+
+Do not allow users to modify payment status or admin-controlled request status.
+
+## 6.1 Request Details
+
+When a user opens a request, display:
+
+- Request ID.
+- Personal details.
+- Birth details.
+- Additional question.
+- Payment amount.
+- Payment status.
+- Request status.
+- Created date.
+- Last updated date.
+- Delivery information, if available.
+
+If the existing system supports secure document delivery, display a download link for the completed Kundli when the admin marks it as Delivered and adds the delivery file URL.
+
+If file delivery is not already supported, allow a secure delivery URL field in admin management without introducing an unnecessary file upload workflow.
+
+---
+
+# 7. Admin Panel — New Kundli Management Section
+
+Add a new Admin Panel section called:
+
+**Kundli Management**
+
+This must be completely integrated into the existing Admin Panel.
+
+The admin should be able to manage all Kundli requests submitted by users.
+
+## 7.1 Kundli Requests Listing
+
+Create a dynamic table showing:
+
+- Request ID.
+- Customer Name.
+- User Email.
+- User Mobile, if available.
+- Date of Birth.
+- Time of Birth.
+- Place of Birth.
+- Additional Question (preview).
+- Payment Amount.
+- Payment Status.
+- Request Status.
+- Request Date.
+- Last Updated.
+- Actions.
+
+Actions:
+
+- View Details.
+- Update Status.
+- Add Admin Notes.
+- Add Delivery Information.
+- View Payment Details.
+
+Include:
+
+- Search by customer name.
+- Search by request ID.
+- Search by email/mobile.
+- Filter by request status.
+- Filter by payment status.
+- Filter by date.
+- Pagination.
+- Sorting.
+- Loading and error states.
+
+All records must come from MongoDB.
+
+## 7.2 Kundli Request Details Page
+
+Create a detailed view for each request.
+
+Display:
+
+### Customer Information
+- User Name.
+- Email.
+- Mobile.
+- User ID.
+
+### Birth Information
+- First Name.
+- Last Name.
+- Date of Birth.
+- Time of Birth.
+- AM/PM.
+- Place of Birth.
+
+### Request Information
+- Request ID.
+- Additional Question.
+- Created Date.
+- Updated Date.
+
+### Payment Information
+- Amount.
+- Currency.
+- Payment Method.
+- Cashfree Order ID.
+- Cashfree Payment ID, if available.
+- Transaction Reference.
+- Payment Status.
+- Payment Date.
+
+### Processing Information
+- Current Status.
+- Admin Notes.
+- Assigned Admin, if applicable.
+- Processing Date.
+- Completion Date.
+- Delivery Date.
+- Delivery URL, if applicable.
+
+## 7.3 Kundli Request Status Management
+
+Admin must be able to update the request status.
+
+Use these primary statuses:
+
+1. `NEW`
+2. `PROCESSING`
+3. `COMPLETED`
+4. `DELIVERED`
+
+Optional additional status:
+
+5. `CANCELLED`
+
+Workflow:
+
+`NEW → PROCESSING → COMPLETED → DELIVERED`
+
+Requirements:
+
+- Only authorized admin users can update statuses.
+- Save every status change in MongoDB.
+- Maintain a status history with old status, new status, updated by, and timestamp.
+- Display the latest status in the admin listing and user dashboard.
+- Do not allow invalid status transitions.
+- Prevent unpaid requests from entering processing.
+- Only paid requests can enter the normal fulfillment workflow.
+
+## 7.4 Admin Notes
+
+Provide an admin-only notes field.
+
+Admin can:
+- Add internal notes.
+- Update internal notes.
+- View previous notes or note history, if appropriate.
+
+Internal notes must never be exposed in the public website or user's dashboard.
+
+## 7.5 Delivery Management
+
+When a Kundli request is completed:
+
+- Admin can add delivery information.
+- Allow a delivery document URL or secure document link.
+- Admin can add a delivery message.
+- Admin can mark the request as Delivered.
+
+Only when the admin marks the request as Delivered should the user see the delivery information in their dashboard.
+
+Do not expose private delivery links to other users.
+
+---
+
+# 8. Dynamic Service Settings
+
+Avoid hardcoding important business settings throughout the application.
+
+Where practical, create a dynamic Kundli service settings section in the Admin Panel.
+
+Settings may include:
+
+- Kundli Making Enabled / Disabled.
+- Current Kundli Making Price.
+- Currency (INR).
+- Hero Heading.
+- Hero Description.
+- CTA Text.
+- Expected Delivery Message.
+- Customer Support Contact Information.
+- Service Description.
+
+Requirements:
+
+- Price defaults to ₹500 INR.
+- Backend must always calculate the actual amount using the saved setting.
+- When an admin changes the price, new requests use the updated price.
+- Existing requests retain their original price.
+- If the service is disabled, prevent new requests while allowing existing requests to be managed.
+- Validate all settings.
+- Only authorized admins can change service settings.
+
+Do not create a large, unnecessary CMS if a simple reusable settings model already exists.
+
+---
+
+# 9. MongoDB Database Architecture
+
+Inspect existing database models first.
+
+Reuse existing User and Payment models wherever possible.
+
+Create or update a KundliRequest model.
+
+Suggested structure:
+
+```js
+{
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+
+  firstName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+
+  lastName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+
+  dateOfBirth: {
+    type: Date,
+    required: true
+  },
+
+  birthTime: {
+    type: String,
+    required: true
+  },
+
+  birthTimePeriod: {
+    type: String,
+    enum: ["AM", "PM"],
+    required: true
+  },
+
+  placeOfBirth: {
+    type: String,
+    required: true
+  },
+
+  additionalQuestion: {
+    type: String,
+    default: ""
+  },
+
+  amount: {
+    type: Number,
+    required: true
+  },
+
+  currency: {
+    type: String,
+    default: "INR"
+  },
+
+  paymentStatus: {
+    type: String,
+    enum: ["PENDING", "PAID", "FAILED", "CANCELLED", "REFUNDED"],
+    default: "PENDING"
+  },
+
+  requestStatus: {
+    type: String,
+    enum: ["PENDING_PAYMENT", "NEW", "PROCESSING", "COMPLETED", "DELIVERED", "CANCELLED"],
+    default: "PENDING_PAYMENT"
+  },
+
+  paymentOrderId: String,
+  paymentReference: String,
+
+  adminNotes: String,
+  deliveryMessage: String,
+  deliveryUrl: String,
+
+  statusHistory: [
+    {
+      oldStatus: String,
+      newStatus: String,
+      updatedBy: mongoose.Schema.Types.ObjectId,
+      updatedAt: Date,
+      note: String
+    }
+  ],
+
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+This is a suggested schema. Adapt it to the existing Payment architecture.
+
+Also implement a dynamic Kundli service settings model if required.
+
+Requirements:
+
+- Use ObjectId references.
+- Add appropriate indexes.
+- Store immutable request pricing.
+- Maintain payment history.
+- Maintain status history.
+- Do not store sensitive payment credentials.
+- Avoid duplicate request creation during payment retries.
+- Preserve existing database records.
+
+**Important:** Store the date of birth and time of birth in a consistent, well-defined format. Do not introduce timezone conversion errors that change the user's submitted birth time. Preserve the original local birth details accurately.
+
+---
+
+# 10. Suggested Backend APIs
+
+Follow existing API naming conventions. Reuse existing routes where suitable.
+
+### Public Service Settings
+
+```text
+GET /api/v1/kundli/settings
+```
+
+### Authenticated User APIs
+
+```text
+POST /api/v1/kundli/requests
+GET  /api/v1/kundli/my-requests
+GET  /api/v1/kundli/my-requests/:id
+```
+
+### Payment APIs
+
+```text
+POST /api/v1/kundli/:requestId/create-payment
+GET  /api/v1/kundli/:requestId/payment-status
+POST /api/v1/kundli/payment/webhook
+POST /api/v1/kundli/:requestId/retry-payment
+```
+
+### Admin APIs
+
+```text
+GET   /api/v1/admin/kundli/requests
+GET   /api/v1/admin/kundli/requests/:id
+PATCH /api/v1/admin/kundli/requests/:id/status
+PATCH /api/v1/admin/kundli/requests/:id/notes
+PATCH /api/v1/admin/kundli/requests/:id/delivery
+GET   /api/v1/admin/kundli/settings
+PUT   /api/v1/admin/kundli/settings
+```
+
+These are suggested routes. Follow the existing project conventions and avoid duplicate endpoints.
+
+---
+
+# 11. Security and Privacy Requirements
+
+Birth information is personal data. Protect it properly.
+
+Implement:
+
+- JWT authentication for user requests.
+- Admin role authorization for management APIs.
+- Ownership checks on user request details.
+- Server-side amount calculation.
+- Cashfree payment verification.
+- Webhook signature verification.
+- Idempotent payment handling.
+- Secure delivery URL access.
+- Input validation.
+- Request rate limiting.
+- Protection against duplicate submissions.
+- Protection against unauthorized status changes.
+- Proper sanitization of additional questions.
+- No exposure of other users' birth details.
+- No exposure of internal admin notes.
+- No payment secret keys in frontend code.
+- Safe logging without sensitive personal data.
+
+Users must never be able to access another user's Kundli request by changing the request ID in the URL.
+
+Do not publicly expose birth date, birth time, birthplace, or other personal Kundli request details.
+
+---
+
+# 12. SEO Requirements
+
+Implement complete SEO for the new Kundli Making page.
+
+Include:
+
+- SEO title.
+- Meta description.
+- Canonical URL.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Twitter Card metadata.
+- Relevant structured data where appropriate.
+
+Suggested SEO title:
+
+`Online Kundli Making – Personalized Janam Kundli | Poojan`
+
+Suggested SEO description:
+
+`Request your personalized Janam Kundli online with Poojan. Submit your birth details, make a secure ₹500 payment, and track your Kundli request online.`
+
+Use the existing SEO library and architecture.
+
+Ensure the page can be indexed by search engines. If the existing React rendering setup requires prerendering or SSR for reliable indexing, inspect and recommend a compatible implementation rather than assuming client-side metadata is sufficient.
+
+Do not add misleading review ratings, guarantees, or unsupported service claims in structured data.
+
+---
+
+# 13. User Notifications
+
+Use the existing email/notification system if available.
+
+After successful payment, send a request confirmation notification to the registered user.
+
+Include:
+
+- Customer Name.
+- Kundli Request ID.
+- Amount Paid.
+- Payment Status.
+- Request Status.
+- Support Contact Information.
+
+When admin changes the request status, optionally send notifications:
+
+- Processing Started.
+- Kundli Completed.
+- Kundli Delivered.
+
+Use the existing email provider and configuration.
+
+Do not send payment success emails before backend verification.
+
+Notification failures must not cause successful payments or request creation to fail.
+
+---
+
+# 14. Mandatory End-to-End Testing
+
+Test the entire workflow before declaring completion.
+
+### Public Page
+
+1. Kundli Making appears in the header.
+2. Kundli Making appears in the footer.
+3. Dedicated route works.
+4. Direct URL refresh works.
+5. Hero section displays correctly.
+6. Images load correctly.
+7. All content sections display correctly.
+8. FAQ accordion works.
+9. CTA scrolls or navigates to the form.
+10. Responsive layout works on mobile and desktop.
+
+### Authentication and Form
+
+11. Logged-out users cannot submit requests.
+12. Logged-out users are redirected to login.
+13. Logged-in users can open the form.
+14. First Name validation works.
+15. Last Name validation works.
+16. Date of Birth validation works.
+17. Future birth dates are rejected.
+18. Birth Time validation works.
+19. AM/PM validation works.
+20. Place of Birth validation works.
+21. Additional Question is saved correctly.
+22. Authenticated user ID is associated correctly.
+23. Duplicate submissions are prevented.
+
+### Payment
+
+24. Default price is ₹500 INR.
+25. Backend calculates the correct amount.
+26. Cashfree Sandbox order is created correctly.
+27. Payment checkout opens correctly.
+28. Successful payment is verified.
+29. Payment failure is handled correctly.
+30. Cancelled payment is handled correctly.
+31. Pending payment is handled correctly.
+32. Payment retry works.
+33. Duplicate webhooks are handled safely.
+34. Invalid webhook signatures are rejected.
+35. Booking/request is not marked NEW before verified payment success.
+36. Successful payment changes request status to NEW.
+37. Payment reference is stored correctly.
+38. User cannot access another user's payment/request.
+
+### Admin Management
+
+39. Kundli Management appears in Admin Panel.
+40. Admin can view all requests.
+41. Admin can search and filter requests.
+42. Admin can view full customer and birth details.
+43. Admin can change status.
+44. Admin can add internal notes.
+45. Admin can complete a request.
+46. Admin can add delivery information.
+47. Admin can mark a request Delivered.
+48. Status history is stored correctly.
+49. Admin settings work.
+50. Price changes affect only new requests.
+51. Unpaid requests cannot enter the fulfillment workflow.
+
+### User Dashboard
+
+52. Users can view their own Kundli requests.
+53. Users can view actual payment status.
+54. Users can view request status.
+55. Users can view delivery information when delivered.
+56. Users cannot access another user's requests.
+57. Admin notes are never exposed to users.
+
+### General Quality
+
+58. No frontend console errors.
+59. No backend runtime errors.
+60. No broken routes.
+61. No duplicate payment records.
+62. No incorrect timezone conversion of birth details.
+63. No existing website functionality is broken.
+64. No security vulnerabilities discovered during testing remain unresolved.
+65. Verify responsiveness on desktop, tablet, and mobile.
+
+---
+
+# 15. Mandatory Development Workflow
+
+Follow these phases in order.
+
+## Phase 1 — Complete Project Audit
+
+Inspect the entire existing project.
+
+Identify:
+- Existing frontend routing.
+- Header and footer components.
+- Authentication system.
+- Existing Cashfree payment integration.
+- Payment and booking database models.
+- User dashboard.
+- Admin Panel architecture.
+- Email/notification service.
+- Existing SEO implementation.
+
+Prepare an architecture report before coding.
+
+## Phase 2 — Design and Database Planning
+
+Define:
+- Kundli Making page structure.
+- Request form.
+- Request model.
+- Payment workflow.
+- Status transitions.
+- Admin management.
+- User dashboard integration.
+- Dynamic service settings.
+
+## Phase 3 — Backend Implementation
+
+Implement:
+- Kundli request model.
+- Service settings model.
+- Request creation APIs.
+- Cashfree payment integration.
+- Payment verification.
+- Webhook handling.
+- User request APIs.
+- Admin management APIs.
+- Status history.
+- Secure delivery management.
+
+## Phase 4 — Public Frontend Implementation
+
+Implement:
+- Header navigation.
+- Footer navigation.
+- Dedicated Kundli Making route.
+- Hero section.
+- Informational content.
+- Images.
+- Benefits section.
+- Process section.
+- FAQs.
+- Login-protected request form.
+- Payment page.
+- Success and failure pages.
+
+## Phase 5 — Admin Panel Implementation
+
+Implement:
+- Kundli Management navigation.
+- Requests listing.
+- Search and filters.
+- Request details.
+- Status management.
+- Internal notes.
+- Delivery management.
+- Dynamic service settings.
+
+## Phase 6 — User Dashboard
+
+Implement:
+- My Kundli Requests.
+- Request details.
+- Payment status.
+- Processing status.
+- Delivery information.
+
+## Phase 7 — End-to-End Testing
+
+Test every major workflow.
+
+Verify actual MongoDB records, Cashfree Sandbox transactions, status transitions, access control, and responsive behavior.
+
+Fix all discovered bugs before completion.
+
+## Phase 8 — Final Report
+
+Provide:
+- Files created.
+- Files modified.
+- New routes.
+- New APIs.
+- MongoDB schema changes.
+- Cashfree configuration requirements.
+- Admin functionality.
+- User functionality.
+- Testing results.
+- Production deployment steps.
+- Any remaining limitations.
+
+---
+
+# 16. Final Non-Negotiable Instructions
+
+1. Kundli Making must be a completely separate public section and page.
+2. Add it to both the Header and Footer.
+3. Use a dedicated `/kundli-making` route.
+4. Create rich, useful, well-structured content with relevant images and FAQs.
+5. The default Kundli Making price must be ₹500 INR.
+6. Users must log in before submitting the Kundli request.
+7. Every request must be stored in MongoDB.
+8. Every request must be associated with the authenticated user.
+9. Cashfree payment is mandatory.
+10. Request fulfillment must not begin before verified successful payment.
+11. Failed and pending payments must never be treated as successful.
+12. Add a separate Kundli Management section in the Admin Panel.
+13. Admin must be able to view customer details, birth details, payment details, and request status.
+14. Admin must be able to update NEW, PROCESSING, COMPLETED, and DELIVERED statuses.
+15. Users must be able to track their own Kundli requests.
+16. Admin notes and private user data must remain protected.
+17. All frontend and backend functionality must be dynamically integrated.
+18. Reuse the existing Cashfree and authentication systems.
+19. Backend must use JavaScript only.
+20. Do not break any existing Puja booking or payment functionality.
+21. Test the complete implementation before reporting completion.
+
+**FINAL GOAL: Build a complete, premium-quality Kundli Making service inside my existing Poojan website. Users should be able to explore the service, log in, submit their birth details, pay ₹500 securely through Cashfree, and track their requests. Admin should have complete control over every Kundli request, payment record, processing status, and delivery workflow through the existing Admin Panel.**

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-saffron: #E87516;
+  --color-saffron-dark: #C8600D;
+  --color-maroon: #701F27;
+  --color-maroon-dark: #54151B;
+  --color-gold: #D4A64A;
+  --color-gold-soft: #F3E4BE;
+  --color-cream: #FFF9F0;
+  --color-cream-surface: #FBF2E4;
+  --color-cream-border: #E8D9C3;
+  --color-earth: #35251D;
+  --color-earth-muted: #665045;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Poppins", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--color-cream);
+    color: var(--color-earth);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-earth);
+    overflow-x: clip;
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-devanagari {
+    font-family: var(--font-devanagari);
+  }
+
+  /* Subtle accessible focus ring */
+  :focus-visible {
+    outline: 2px solid #E87516;
+    outline-offset: 2px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* Subtle traditional jaali lattice backdrop — low contrast, airy */
+.temple-lattice {
+  background-image:
+    radial-gradient(circle at 24px 24px, rgba(212, 166, 74, 0.14) 1.25px, transparent 1.25px),
+    radial-gradient(circle at 0px 0px, rgba(112, 31, 39, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Ornamental gold hairline rule */
+.gold-rule {
+  background: linear-gradient(90deg, transparent 0%, #D4A64A 25%, #D4A64A 75%, transparent 100%);
+  height: 1px;
+}
+
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #D4A64A !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

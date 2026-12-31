@@ -1,0 +1,902 @@
+# Master Prompt: Build a Dynamic Website Indexing, Reindexing, SEO, AEO & GEO Automation Management System in the Existing Poojan Website
+
+Act as a Senior Full-Stack Architect, Technical SEO Engineer, Search Engine Indexing Specialist, AEO/GEO Strategist, and Automation Engineer.
+
+I want you to implement a complete, production-ready **Centralized Website Indexing and SEO Automation Management System** inside my existing Poojan website.
+
+The primary objective is to eliminate the need for manually updating SEO metadata, sitemap files, indexing configurations, and AI search optimization whenever I add or update anything on my website.
+
+Whenever any website content, page, section, image, blog, puja, service, or other relevant resource is created, updated, published, unpublished, or deleted, the system should automatically detect the change and update the corresponding SEO, AEO, GEO, sitemap, and indexing data.
+
+Additionally, I want a dedicated Admin Panel section where I can manually trigger indexing, reindexing, SEO synchronization, and website-wide optimization whenever required.
+
+**IMPORTANT:** Do not build a superficial dashboard with buttons that only display success messages. Implement real backend automation, actual database synchronization, sitemap generation, indexing integrations, and verifiable operation statuses.
+
+---
+
+# 1. First: Deeply Audit the Existing Project
+
+Before writing or modifying code, thoroughly inspect the entire existing frontend and backend.
+
+Analyze:
+
+- Complete frontend and backend folder structures.
+- All existing routes and pages.
+- All React components and reusable layouts.
+- All Admin Panel modules and permissions.
+- All MongoDB models and collections.
+- Existing SEO implementation and metadata handling.
+- Existing React Helmet or react-helmet-async integration.
+- Existing sitemap.xml and robots.txt.
+- Existing canonical URL configuration.
+- Existing structured data and JSON-LD.
+- Existing blog, puja, category, testimonial, gallery, taxi, cab, and Kundli modules.
+- Existing image handling and image URLs.
+- Existing APIs, middleware, services, controllers, and background jobs.
+- Existing Google Search Console or Bing integrations, if any.
+- Existing deployment configuration and production domain.
+
+Prepare an architecture and audit report before implementation.
+
+Identify:
+
+1. What already exists and works.
+2. What exists but is incomplete.
+3. What is missing.
+4. Which existing modules can be reused.
+5. Which existing modules require modifications.
+6. Which integrations require credentials or external configuration.
+
+Do not create duplicate SEO modules, duplicate APIs, or duplicate indexing services.
+
+# 2. Create a New Admin Panel Section
+
+Add a new dedicated Admin Panel section named:
+
+**Website SEO & Indexing Management**
+
+Suggested route:
+
+`/admin/website-seo`
+
+The section must have a modern, professional, responsive dashboard consistent with the existing Admin Panel design.
+
+Create the following subsections.
+
+## A. SEO & Indexing Overview Dashboard
+
+Display real-time or latest available information:
+
+- Total website URLs.
+- Published and indexable URLs.
+- URLs submitted for indexing.
+- Successfully processed indexing requests.
+- Pending indexing requests.
+- Failed indexing requests.
+- URLs excluded from indexing.
+- URLs with missing SEO metadata.
+- Pages with duplicate titles.
+- Pages with duplicate meta descriptions.
+- Pages with missing canonical URLs.
+- Pages with missing image alt text.
+- Pages with missing structured data.
+- Last sitemap generation time.
+- Last successful SEO synchronization.
+- Last indexing submission time.
+- Last full website audit time.
+
+All numbers must come from actual database records, generated audit results, or connected platform APIs.
+
+Do not display fabricated statistics.
+
+Clearly distinguish between:
+- Internal system status.
+- Submitted indexing requests.
+- Confirmed search engine indexing status.
+- Actual organic search performance.
+
+Never treat a submitted URL as an indexed URL.
+
+## B. Website URL Management
+
+Build a centralized URL management interface.
+
+Automatically discover and register relevant website URLs from:
+
+- Static frontend routes.
+- Dynamic database-driven pages.
+- Puja detail pages.
+- Puja categories.
+- Blog listing and detail pages.
+- Kundli Making.
+- Taxi Booking.
+- Local sightseeing pages.
+- Cab Booking.
+- Testimonials.
+- Gallery.
+- Other existing public website modules.
+
+For each URL, display:
+
+- URL.
+- Page title.
+- Page type.
+- Content source.
+- SEO status.
+- Indexability status.
+- Sitemap inclusion status.
+- Last modified date.
+- Last SEO synchronization date.
+- Last indexing submission date.
+- Last audit date.
+- Last indexing response, if available.
+
+Provide filters:
+
+- All URLs.
+- Indexed (only when verified by a supported source).
+- Not verified.
+- Submitted.
+- Pending.
+- Failed.
+- Noindex.
+- Missing SEO.
+- Sitemap excluded.
+- Recently updated.
+
+Provide search, pagination, sorting, and bulk selection.
+
+Admin actions:
+
+- Sync SEO.
+- Submit for indexing.
+- Reindex.
+- Include in sitemap.
+- Exclude from sitemap.
+- Set index/noindex.
+- Run SEO audit.
+- View URL details.
+- View indexing history.
+
+Implement proper confirmation dialogs for destructive or bulk actions.
+
+# 3. Automatic Website Change Detection
+
+This is one of the most important requirements.
+
+Whenever any relevant content changes in the website, the system should automatically detect it.
+
+Implement event-driven SEO synchronization.
+
+Monitor these operations:
+
+- New page creation.
+- Existing page updates.
+- New content addition.
+- Content edits.
+- Section creation.
+- Section updates.
+- Section deletion.
+- Image addition.
+- Image replacement.
+- Image deletion.
+- Blog creation or modification.
+- Blog publishing or unpublishing.
+- Puja creation or modification.
+- Puja category updates.
+- Testimonial updates.
+- Gallery updates.
+- Taxi and cab content changes.
+- Kundli service changes.
+- SEO settings changes.
+- URL slug changes.
+- Page deletion.
+
+Whenever one of these operations occurs:
+
+1. Detect the database or content change.
+2. Identify the affected URL.
+3. Retrieve the latest content.
+4. Regenerate relevant SEO metadata.
+5. Update the URL registry.
+6. Update last-modified information.
+7. Update the sitemap data.
+8. Recalculate relevant structured data.
+9. Refresh AEO and GEO content information.
+10. Add an indexing task to the processing queue when appropriate.
+11. Record the complete operation history.
+
+Use reusable backend services and centralized event handling.
+
+Avoid placing large amounts of SEO logic directly inside every controller.
+
+Implement a reusable service architecture such as:
+
+- `seoSyncService.js`
+- `urlRegistryService.js`
+- `sitemapService.js`
+- `indexingService.js`
+- `structuredDataService.js`
+- `aeoOptimizationService.js`
+- `geoOptimizationService.js`
+- `websiteAuditService.js`
+- `seoJobQueueService.js`
+
+These are suggested names. Reuse the existing architecture if equivalent services already exist.
+
+**Important:** A change in frontend source code, such as adding a new static route or changing a static section, cannot automatically be detected through MongoDB events alone. Implement an explicit deployment/build synchronization mechanism for frontend changes.
+
+# 4. Automatic SEO Optimization
+
+Whenever content is added or updated, automatically synchronize SEO information.
+
+Support the following metadata:
+
+- SEO title.
+- Meta description.
+- Meta keywords where relevant.
+- Canonical URL.
+- Robots directives.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Twitter title.
+- Twitter description.
+- Twitter image.
+- Relevant structured data.
+- Breadcrumb metadata.
+
+Use the existing SEO fields and database models wherever possible.
+
+For content that does not have manually entered SEO information, generate appropriate fallback metadata using its actual content.
+
+Rules:
+
+- Never overwrite manually customized SEO metadata without permission.
+- Never generate duplicate titles or descriptions unnecessarily.
+- Never add irrelevant keywords.
+- Avoid keyword stuffing.
+- Keep metadata relevant to the page's search intent.
+- Use correct canonical URLs.
+- Respect published/unpublished status.
+- Never expose private or admin-only information in public metadata.
+
+Create a centralized SEO configuration system.
+
+Allow the Admin to edit default SEO templates and website-wide SEO settings.
+
+# 5. Automatic AEO Optimization
+
+Implement Answer Engine Optimization.
+
+The objective is to make relevant public website content easier for answer engines and conversational search systems to understand.
+
+Automatically analyze existing public content and identify opportunities for:
+
+- Question-based headings.
+- Clear, concise answers.
+- Relevant FAQs.
+- Service explanations.
+- Informational sections.
+- How-to content.
+- User-intent-based content structure.
+- Descriptive headings.
+- Helpful internal links.
+
+For eligible pages, generate structured FAQ content only when supported by the actual page information.
+
+Do not create fake FAQs or unsupported answers.
+
+Ensure that:
+
+- Answers are factually grounded in published content.
+- Important answers are available in crawlable HTML.
+- Headings use meaningful semantic hierarchy.
+- Content is useful to visitors, not just search engines.
+- Existing content is not unnecessarily rewritten.
+
+If an AI model is used, integrate it through a secure backend service and environment variables.
+
+Allow the Admin to review and approve AI-generated content before publishing it.
+
+Do not automatically publish unverified AI-generated claims.
+
+# 6. Automatic GEO Optimization
+
+Implement Generative Engine Optimization.
+
+Prepare relevant public website information so AI-powered search systems can understand the Poojan brand, services, and website content.
+
+Optimize:
+
+- Organization information.
+- Brand identity.
+- Website information.
+- Service descriptions.
+- Public business contact details.
+- Service locations.
+- Relevant public FAQs.
+- Author information, when verified.
+- Content relationships.
+- Internal linking.
+- Structured data.
+- Consistent business information.
+
+Support relevant geographic content for actual service areas, including Ujjain, Indore, Nalkheda, and Omkareshwar where applicable.
+
+Do not invent business branches, addresses, credentials, awards, or service availability.
+
+Create consistent entity information across relevant website pages.
+
+# 7. Dynamic Sitemap Management
+
+Implement a fully dynamic sitemap system.
+
+The sitemap should automatically reflect relevant published and indexable website content.
+
+Support:
+
+- `sitemap.xml`
+- Sitemap index when the website grows sufficiently.
+- Separate sitemaps for major content types when appropriate.
+- Dynamic blog URLs.
+- Dynamic puja URLs.
+- Dynamic category URLs.
+- Other eligible public service URLs.
+- Correct canonical URLs.
+- Accurate lastmod values.
+- Appropriate change frequency and priority only where useful.
+
+Whenever content is published, updated, unpublished, or deleted:
+
+- Update sitemap data.
+- Add eligible new URLs.
+- Update modified URLs.
+- Remove deleted or unpublished URLs.
+- Exclude noindex pages.
+- Prevent duplicate URLs.
+
+Make sure sitemap URLs use the actual production domain from configuration.
+
+Do not include:
+
+- Admin routes.
+- Login and signup pages.
+- Private dashboard routes.
+- Payment callback pages.
+- Internal API routes.
+- Private or sensitive URLs.
+- Duplicate or redirected URLs.
+- Unpublished content.
+
+Create an Admin action:
+
+**Regenerate Sitemap**
+
+Also implement automatic regeneration after relevant content changes.
+
+Validate the generated sitemap before publishing it.
+
+# 8. robots.txt and llms.txt Management
+
+Manage these files dynamically where technically appropriate:
+
+## robots.txt
+
+Create or update:
+
+- Search engine crawler rules.
+- Public sitemap location.
+- Private route exclusions.
+- Appropriate crawl restrictions.
+
+Do not accidentally block important public pages or CSS/JS resources required for rendering.
+
+## llms.txt
+
+Create and maintain a root-level `llms.txt` file.
+
+Include relevant public information:
+
+- Website identity.
+- Brand description.
+- Public services.
+- Main public website URLs.
+- Relevant public content sections.
+- Public contact information.
+- Helpful navigation links.
+
+Automatically update its generated content when relevant public services or pages change.
+
+Do not expose:
+
+- Admin information.
+- API secrets.
+- User data.
+- Internal implementation details.
+- Private database information.
+
+Important: Treat `llms.txt` as an emerging convention, not an official Google ranking requirement or guaranteed AI indexing mechanism.
+
+# 9. Search Engine Indexing Integrations
+
+Implement genuine indexing integrations wherever supported.
+
+Admin should be able to configure and use:
+
+## A. Google Search Console
+
+Integrate with the official Google Search Console APIs where applicable.
+
+Support:
+
+- Website property configuration.
+- Site verification status.
+- Sitemap submission.
+- Sitemap submission status.
+- Search performance reporting where API permissions allow.
+- URL inspection where supported by the official API.
+
+Important technical restriction:
+
+Google Search Console's URL Inspection API can report Google's known indexing information, but it is not a general URL indexing submission API.
+
+Do not pretend that inspection means indexing.
+
+For Google indexing requests, investigate the official Google Indexing API eligibility rules. It is primarily intended for eligible JobPosting and livestream BroadcastEvent pages. Do not use it to submit ordinary Poojan service, puja, or blog pages.
+
+For ordinary website URLs, use supported mechanisms such as sitemap submission, internal linking, crawlable content, and Search Console monitoring.
+
+## B. Bing Webmaster Tools
+
+Integrate with official Bing Webmaster APIs where supported.
+
+Support:
+
+- Website verification/configuration.
+- Sitemap submission.
+- URL submission where the official API supports it.
+- Submission history.
+- Response status.
+- Error handling.
+- Retry support.
+
+Use actual API responses.
+
+Do not show success if the provider rejects a request.
+
+## C. Other Search Engines and AI Platforms
+
+Design a modular provider architecture.
+
+Allow future integrations with supported indexing or content discovery services.
+
+Do not invent undocumented APIs or claim that a platform supports direct indexing when it does not.
+
+Clearly show which providers are:
+
+- Connected.
+- Not connected.
+- Partially configured.
+- Unsupported for the requested operation.
+
+# 10. Manual Indexing and Reindexing Controls
+
+Inside the Admin Panel, provide the following real actions:
+
+1. Index a single URL.
+2. Reindex a single URL.
+3. Submit multiple selected URLs.
+4. Reindex all eligible URLs.
+5. Submit sitemap.
+6. Regenerate sitemap.
+7. Run full website SEO audit.
+8. Synchronize all SEO metadata.
+9. Refresh AEO optimization data.
+10. Refresh GEO optimization data.
+11. Synchronize `llms.txt`.
+12. Retry failed jobs.
+
+For every action:
+
+- Show confirmation where appropriate.
+- Send the request to the backend.
+- Validate the URL and permissions.
+- Run the actual supported operation.
+- Store the result.
+- Show loading/progress status.
+- Display success or failure based on actual results.
+- Show provider response and error details.
+- Save the operation in history.
+
+For bulk actions, process jobs safely in batches.
+
+Do not overwhelm external APIs with requests.
+
+# 11. Automatic Background Processing
+
+Implement a reliable background job system.
+
+Requirements:
+
+- Queue indexing requests.
+- Queue SEO synchronization tasks.
+- Queue sitemap generation.
+- Queue audits.
+- Retry temporary failures.
+- Avoid duplicate jobs.
+- Prevent concurrent conflicting updates.
+- Implement rate limiting.
+- Implement exponential backoff where appropriate.
+- Store failed jobs.
+- Allow Admin to retry failed jobs.
+- Preserve job history.
+- Process large websites in batches.
+
+Use the existing infrastructure if available.
+
+If no queue exists, select a suitable lightweight queue or persistent MongoDB-backed job system compatible with the existing deployment.
+
+Do not introduce Redis or another external dependency without checking the current environment and explaining the deployment requirements.
+
+Jobs must survive server restarts.
+
+# 12. Website SEO Audit
+
+Create a complete website audit feature.
+
+Admin should be able to run:
+
+- Single URL audit.
+- Selected URLs audit.
+- Full website audit.
+- Scheduled audit.
+
+Check:
+
+- Missing title.
+- Missing meta description.
+- Duplicate title.
+- Duplicate meta description.
+- Missing canonical.
+- Incorrect canonical.
+- Noindex configuration.
+- Broken internal links.
+- Broken images.
+- Missing image alt text.
+- Missing H1.
+- Multiple or poorly structured headings.
+- Missing structured data.
+- Invalid structured data.
+- Sitemap inconsistencies.
+- Redirect issues.
+- Non-200 responses.
+- Unpublished content appearing in sitemap.
+- Missing internal links.
+- Missing social metadata.
+- Thin or duplicate content signals.
+
+Generate a detailed report with:
+
+- URL.
+- Issue.
+- Severity.
+- Description.
+- Suggested fix.
+- Current status.
+
+Provide filters for Critical, High, Medium, and Low.
+
+Do not label a page as Google-indexed simply because the local audit passed.
+
+# 13. Image SEO Automation
+
+Whenever an Admin adds or updates images:
+
+- Store descriptive alt text.
+- Generate suggested alt text if missing, using an image-capable AI service where configured.
+- Allow Admin to review and edit generated alt text.
+- Update image metadata.
+- Update relevant page SEO data.
+- Ensure images are referenced correctly in Open Graph metadata when appropriate.
+- Check for broken image URLs.
+- Avoid unnecessary image duplication.
+
+Do not automatically use keyword-stuffed alt text.
+
+Use accurate descriptions of what the image actually represents.
+
+If image analysis is unavailable, request manual alt text rather than inventing an image description.
+
+# 14. Admin SEO Settings and Integrations
+
+Create a settings section for:
+
+- Production website URL.
+- Default SEO title template.
+- Default meta description template.
+- Default canonical configuration.
+- Default robots configuration.
+- Organization name.
+- Organization description.
+- Logo URL.
+- Public business contact details.
+- Supported service locations.
+- Google Search Console integration.
+- Bing Webmaster integration.
+- AI provider configuration.
+- Automation enable/disable.
+- Automatic sitemap generation.
+- Automatic SEO synchronization.
+- Automatic audit schedule.
+- Background job configuration.
+
+API credentials must be stored securely on the backend.
+
+Never expose secrets in frontend source code or API responses.
+
+Use environment variables or secure server-side credential storage.
+
+Provide connection status and configuration validation.
+
+# 15. Admin Activity and Indexing History
+
+Create a detailed history section.
+
+Store:
+
+- Action type.
+- Affected URL.
+- Provider.
+- Requested operation.
+- Request time.
+- Completion time.
+- Actual provider response.
+- HTTP status where available.
+- Internal processing status.
+- Error message.
+- Retry count.
+- Initiated by Admin or automatic event.
+
+Provide:
+
+- Search.
+- Filters.
+- Date range.
+- Provider filter.
+- Status filter.
+- URL filter.
+- Pagination.
+- Detailed operation view.
+
+Maintain separate statuses for internal job execution and external indexing confirmation.
+
+# 16. Recommended Backend Architecture
+
+Use reusable backend services and models.
+
+Suggested models:
+
+- WebsiteUrl
+- SeoSettings
+- SeoAudit
+- IndexingJob
+- IndexingHistory
+- SearchEngineIntegration
+- WebsiteChangeLog
+- SeoSyncLog
+
+Before creating models, inspect existing MongoDB models and reuse existing equivalents.
+
+Suggested APIs:
+
+**Dashboard**
+- `GET /api/admin/website-seo/dashboard`
+
+**URL Management**
+- `GET /api/admin/website-seo/urls`
+- `GET /api/admin/website-seo/urls/:id`
+- `POST /api/admin/website-seo/urls/sync`
+- `PATCH /api/admin/website-seo/urls/:id`
+
+**Indexing**
+- `POST /api/admin/website-seo/index`
+- `POST /api/admin/website-seo/reindex`
+- `POST /api/admin/website-seo/bulk-index`
+
+**Sitemap**
+- `POST /api/admin/website-seo/sitemap/regenerate`
+- `POST /api/admin/website-seo/sitemap/submit`
+
+**Audits**
+- `POST /api/admin/website-seo/audit`
+- `GET /api/admin/website-seo/audits`
+
+**Settings**
+- `GET /api/admin/website-seo/settings`
+- `PUT /api/admin/website-seo/settings`
+
+**History**
+- `GET /api/admin/website-seo/history`
+
+These are suggested endpoints. Adapt them to the actual existing API architecture.
+
+# 17. Frontend Requirements
+
+Build a professional Admin Panel experience.
+
+Include:
+
+- Overview dashboard.
+- URL management table.
+- SEO health indicators.
+- Indexing status.
+- Provider connection cards.
+- Bulk action toolbar.
+- SEO audit reports.
+- Indexing history.
+- Automation settings.
+- Confirmation dialogs.
+- Loading states.
+- Empty states.
+- Error states.
+- Success notifications.
+- Progress indicators.
+
+All frontend data must come from real backend APIs.
+
+Every button and control must perform its actual intended operation.
+
+Preserve the existing Admin Panel design system.
+
+Do not redesign unrelated Admin Panel pages.
+
+# 18. Security Requirements
+
+Implement:
+
+- Admin-only API access.
+- Existing JWT authentication.
+- Backend RBAC verification.
+- Input validation.
+- URL validation.
+- SSRF protection.
+- Secure API credential storage.
+- Request rate limiting.
+- Background job access control.
+- Audit logs.
+- Protection against unauthorized bulk operations.
+- Safe handling of external API responses.
+
+Never allow a normal user to access indexing management APIs.
+
+# 19. Technology and Project Structure Requirements
+
+Existing project must be preserved.
+
+- Frontend: Existing React application and its current TypeScript/JavaScript setup.
+- Backend: Node.js + Express + JavaScript ONLY.
+- Database: Existing MongoDB/Mongoose.
+- Backend files must use `.js`.
+- Do not introduce TypeScript into the backend.
+- Keep `/frontend` and `/backend` separate.
+- Preserve existing authentication.
+- Preserve existing API conventions.
+- Use the existing UI framework and styling system.
+- Use `.env.example` for required configuration.
+- Never hardcode secrets.
+
+Do not migrate the entire project to another framework.
+
+# 20. Mandatory End-to-End Testing
+
+Test the complete implementation.
+
+Scenario 1:
+Admin creates a new blog. Verify that its SEO metadata, URL registry, sitemap data, and relevant optimization records update automatically.
+
+Scenario 2:
+Admin updates an existing puja. Verify that the URL and SEO data synchronize.
+
+Scenario 3:
+Admin adds a new image. Verify alt text handling and page metadata synchronization.
+
+Scenario 4:
+Admin publishes a new page. Verify that it becomes eligible for sitemap inclusion.
+
+Scenario 5:
+Admin unpublishes a page. Verify that it is removed from the sitemap and receives the correct indexability treatment.
+
+Scenario 6:
+Admin changes a slug. Verify canonical URL updates and appropriate redirect handling.
+
+Scenario 7:
+Admin deletes content. Verify stale URL records are handled correctly.
+
+Scenario 8:
+Admin manually submits an eligible URL. Verify the real provider response is recorded.
+
+Scenario 9:
+Admin submits a sitemap. Verify the provider response.
+
+Scenario 10:
+An external API fails. Verify retry and error logging.
+
+Scenario 11:
+The server restarts while jobs are pending. Verify jobs are not lost.
+
+Scenario 12:
+An unauthorized user attempts to access the Admin SEO APIs. Verify access is denied.
+
+Scenario 13:
+Admin runs a complete SEO audit. Verify actual issues are reported.
+
+Scenario 14:
+Admin runs a bulk operation. Verify batching, progress, and failure handling.
+
+Scenario 15:
+Admin disables automatic synchronization. Verify that automatic tasks stop while manual controls remain available.
+
+Also test mobile responsiveness and all major Admin Panel workflows.
+
+# 21. Implementation Phases
+
+Follow this implementation sequence:
+
+**Phase 1:** Full project audit and architecture report.
+
+**Phase 2:** Database models and URL registry.
+
+**Phase 3:** Automatic change detection and SEO synchronization.
+
+**Phase 4:** Sitemap, robots.txt, and llms.txt automation.
+
+**Phase 5:** Search engine integrations.
+
+**Phase 6:** Background job processing.
+
+**Phase 7:** AEO and GEO synchronization.
+
+**Phase 8:** Admin Panel dashboard and management interfaces.
+
+**Phase 9:** Website SEO audit and indexing history.
+
+**Phase 10:** End-to-end testing and production readiness.
+
+Do not skip phases or implement only the frontend.
+
+# 22. Final Non-Negotiable Instructions
+
+1. This must be implemented inside my existing Poojan website.
+2. Admin must have centralized control over SEO, AEO, GEO, and indexing-related operations.
+3. Relevant content changes must automatically trigger synchronization.
+4. Frontend code and deployment changes must have an explicit build/deployment synchronization mechanism.
+5. Admin must be able to manually run indexing and reindexing operations.
+6. Sitemap must update dynamically.
+7. Search engine integrations must use genuine supported APIs.
+8. Do not claim that Google indexing is guaranteed.
+9. Do not create fake indexing success messages.
+10. Never overwrite manually customized SEO fields without permission.
+11. Do not break existing website functionality.
+12. Do not create duplicate modules.
+13. Do not use mock data.
+14. Keep all backend code in JavaScript.
+15. Test the complete frontend-to-backend workflow.
+
+At completion, provide a detailed implementation report containing:
+
+- Initial audit findings.
+- Architecture implemented.
+- Files created and modified.
+- Database models and indexes.
+- API endpoints.
+- Admin Panel features.
+- Automatic synchronization workflow.
+- Search engine integrations.
+- Required environment variables.
+- External account permissions and configuration steps.
+- Tests performed and their results.
+- Known limitations.
+- Production deployment instructions.
+
+**Final Goal:** I want to manage my website's SEO, AEO, GEO, sitemap synchronization, and supported search engine indexing operations from one centralized Admin Panel. Whenever I update my website, the system should automatically synchronize relevant optimization data, while allowing me to manually trigger audits, indexing requests, and reindexing operations whenever needed.
