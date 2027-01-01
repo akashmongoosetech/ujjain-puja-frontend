@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
+  Banknote,
   BookOpen,
   CalendarDays,
   Car,
@@ -77,6 +78,17 @@ export function AdminPortalLayout() {
       to: '/admin/payments',
       icon: CreditCard,
       badge: bookings.filter((b) => b.paymentStatus === 'PAYMENT_DUE').length,
+    },
+    {
+      label: 'Donations',
+      to: '/admin/donations',
+      icon: Banknote,
+      end: true,
+    },
+    {
+      label: 'Donation Categories',
+      to: '/admin/donation-categories',
+      icon: FolderTree,
     },
     {
       label: 'Notifications',

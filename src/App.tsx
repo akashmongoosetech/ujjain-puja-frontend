@@ -34,6 +34,17 @@ const LegalPage = lazy(() => import('./pages/Legal/LegalPage').then((m) => ({ de
 const NewsletterUnsubscribePage = lazy(() => import('./pages/Newsletter/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
+// Lazy-loaded Donation Pages (public)
+const DonationPage = lazy(() => import('./pages/Donation/DonationPage').then((m) => ({ default: m.DonationPage })));
+const DonationFormPage = lazy(() => import('./pages/Donation/DonationFormPage').then((m) => ({ default: m.DonationFormPage })));
+const DonationSuccessPage = lazy(() => import('./pages/Donation/DonationSuccessPage').then((m) => ({ default: m.DonationSuccessPage })));
+const DonationFailedPage = lazy(() => import('./pages/Donation/DonationFailedPage').then((m) => ({ default: m.DonationFailedPage })));
+const DonationPendingPage = lazy(() => import('./pages/Donation/DonationPendingPage').then((m) => ({ default: m.DonationPendingPage })));
+
+// Lazy-loaded Admin Donation Pages
+const AdminDonationsPage = lazy(() => import('./pages/Admin/AdminDonationsPage').then((m) => ({ default: m.AdminDonationsPage })));
+const AdminDonationCategoriesPage = lazy(() => import('./pages/Admin/AdminDonationCategoriesPage').then((m) => ({ default: m.AdminDonationCategoriesPage })));
+
 // Lazy-loaded Auth Pages
 const UserLoginPage = lazy(() => import('./pages/Auth/UserLoginPage').then((m) => ({ default: m.UserLoginPage })));
 const UserSignupPage = lazy(() => import('./pages/Auth/UserSignupPage').then((m) => ({ default: m.UserSignupPage })));
@@ -156,6 +167,13 @@ export default function App() {
                   <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
                   <Route path="/newsletter/unsubscribe/:token" element={<NewsletterUnsubscribePage />} />
 
+                  {/* Public Donation Routes */}
+                  <Route path="/donation" element={<DonationPage />} />
+                  <Route path="/donation/form" element={<DonationFormPage />} />
+                  <Route path="/donation/success" element={<DonationSuccessPage />} />
+                  <Route path="/donation/failed" element={<DonationFailedPage />} />
+                  <Route path="/donation/pending" element={<DonationPendingPage />} />
+
                   {/* Authenticated Booking Route */}
                   <Route element={<UserProtectedRoute />}>
                     <Route path="/book-puja" element={<BookingPage />} />
@@ -239,6 +257,8 @@ export default function App() {
                     <Route path="seo" element={<Navigate to="/admin/website-seo" replace />} />
                     <Route path="calendar" element={<AdminCalendarPage />} />
                     <Route path="payments" element={<AdminPaymentsPage />} />
+                    <Route path="donations" element={<AdminDonationsPage />} />
+                    <Route path="donation-categories" element={<AdminDonationCategoriesPage />} />
                     <Route path="notifications" element={<AdminNotificationsPage />} />
                     <Route path="chat-queries" element={<AdminChatQueriesPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />

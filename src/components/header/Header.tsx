@@ -402,6 +402,12 @@ export function Header() {
             </AnimatePresence>
           </div>
 
+          <NavLink
+            to="/donation"
+            className={({ isActive }) => topLinkClass(isActive || location.pathname.startsWith('/donation'))}
+          >
+            Donation
+          </NavLink>
           <NavLink to="/contact" className={({ isActive }) => topLinkClass(isActive)}>
             Contact
           </NavLink>
@@ -664,6 +670,16 @@ export function Header() {
                   }
                 >
                   Contact Us
+                </NavLink>
+                <NavLink
+                  to="/donation"
+                  className={({ isActive }) =>
+                    `flex items-center min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium transition-colors ${
+                      isActive ? 'bg-[#701F27] text-white' : 'text-[#35251D] hover:bg-[#FBF2E4]'
+                    }`
+                  }
+                >
+                  Donation
                 </NavLink>
               </motion.div>
 

@@ -1,0 +1,39 @@
+# Ujjain Puja
+
+> Ujjain Puja is a spiritual services and pilgrimage travel platform based in Ujjain, Madhya Pradesh, India, offering traditional Vedic puja booking, Janam Kundli making, local sightseeing taxi requests, and long-distance intercity cab requests.
+
+## Core Services
+- [Puja Services](https://ujjayini-pooja.sosapient.in/pujas): Browse traditional Hindu pujas and Vedic rituals in Ujjain (online and offline options where configured).
+- [Puja Categories](https://ujjayini-pooja.sosapient.in/puja-categories): Organized directory of Dosh Nivaran, Grah Shanti, Navgraha, Shiva, Pitru, and special anushthan rituals.
+- [Kundli Making](https://ujjayini-pooja.sosapient.in/kundli-making): Request a personalized Janam Kundli (Vedic birth chart) using your birth date, time, and birthplace.
+- [Local Taxi Booking](https://ujjayini-pooja.sosapient.in/taxi-booking): Local sightseeing taxi requests for Ujjain Darshan, Nalkheda Darshan, Omkareshwar Darshan, and Indore Visiting. No advance online payment is required for travel bookings.
+- [Long-Distance Cab Booking](https://ujjayini-pooja.sosapient.in/cab-booking): One-way and return intercity cab requests between Ujjain, Indore, Nalkheda, Omkareshwar, and custom destinations.
+
+## Key Public Pages
+- [Home](https://ujjayini-pooja.sosapient.in/): Overview of all four service lines, latest published articles, and approved testimonials.
+- [Ujjain Darshan Taxi](https://ujjayini-pooja.sosapient.in/taxi-booking/ujjain-darshan): Local sightseeing taxi requests across Ujjain temples and ghats.
+- [Nalkheda Darshan Taxi](https://ujjayini-pooja.sosapient.in/taxi-booking/nalkheda-darshan): Dedicated taxi requests for Maa Baglamukhi Temple, Nalkheda.
+- [Omkareshwar Darshan Taxi](https://ujjayini-pooja.sosapient.in/taxi-booking/omkareshwar-darshan): Dedicated taxi requests for Omkareshwar Jyotirlinga darshan.
+- [Indore Visiting Taxi](https://ujjayini-pooja.sosapient.in/taxi-booking/indore-visiting): Local sightseeing and city travel taxi requests in Indore.
+- [Blog & Spiritual Guides](https://ujjayini-pooja.sosapient.in/blog): Educational articles on Vedic rituals, Ujjain heritage, Jyotisha, and pilgrimage preparation.
+- [Testimonials](https://ujjayini-pooja.sosapient.in/testimonials): Approved devotee reviews and reflections.
+- [Sacred Gallery](https://ujjayini-pooja.sosapient.in/gallery): Temple photography and ritual video showcase.
+- [About Us](https://ujjayini-pooja.sosapient.in/about): Brand mission, background, and spiritual heritage focus in Ujjain.
+- [FAQs](https://ujjayini-pooja.sosapient.in/faqs): Frequently asked questions about pujas, booking flow, payments, cancellations, and travel.
+- [Contact Us](https://ujjayini-pooja.sosapient.in/contact): Enquiries and pilgrimage coordination.
+
+## Policies & Trust
+- [Privacy Policy](https://ujjayini-pooja.sosapient.in/privacy-policy)
+- [Terms and Conditions](https://ujjayini-pooja.sosapient.in/terms-and-conditions)
+- [Cancellation & Refund Policy](https://ujjayini-pooja.sosapient.in/cancellation-refund-policy)
+- [Booking Policy](https://ujjayini-pooja.sosapient.in/booking-policy)
+
+## Service Areas & Important Notes
+- Primary Location: Ujjain, Madhya Pradesh, India.
+- Travel Service Coverage: Ujjain, Indore, Nalkheda, and Omkareshwar (plus custom intercity cab routes).
+- Spiritual Observance Notice: Traditional Vedic rituals are devotional observances; specific medical, financial, marital, or personal outcomes are never guaranteed.
+- Travel Booking Policy: Taxi and cab requests are submitted online without advance payment and confirmed directly by a coordinator.
+
+## Discovery Feeds
+- [XML Sitemap](https://ujjayini-pooja.sosapient.in/sitemap.xml)
+- [Blog RSS Feed](https://ujjayini-pooja.sosapient.in/rss.xml)

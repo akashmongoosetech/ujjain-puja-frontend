@@ -216,3 +216,21 @@ export interface ToastMessage {
   title: string;
   description?: string;
 }
+
+// Donation types
+export type {
+  DonationPaymentStatus,
+  DonationReceiptStatus,
+  DonationEmailStatus,
+  DonationCategory,
+  DonationDonor,
+  DonationCategorySnapshot,
+  DonationCreateInput,
+  DonationRecord,
+  DonationAuditEvent,
+  DonationPaymentResult,
+  DonationStats,
+  AdminDonationListItem,
+  DonationAmountOption,
+  PREDEFINED_DONATION_AMOUNTS,
+} from './donation';

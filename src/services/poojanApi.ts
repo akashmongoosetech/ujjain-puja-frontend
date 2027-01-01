@@ -426,3 +426,6 @@ export const contactApi = {
     });
   },
 };
+
+// ── Donation Module APIs ───────────────────────────────────────────────
+export { donationApi } from './donationApi';

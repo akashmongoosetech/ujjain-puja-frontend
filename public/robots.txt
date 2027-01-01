@@ -1,0 +1,33 @@
+# Ujjain Puja — robots.txt
+User-agent: *
+Allow: /
+Allow: /pujas
+Allow: /puja-categories
+Allow: /kundli-making
+Allow: /taxi-booking
+Allow: /cab-booking
+Allow: /blog
+Allow: /testimonials
+Allow: /gallery
+Allow: /about
+Allow: /contact
+Allow: /faqs
+
+# Disallow private, account, admin, checkout, and API routes
+Disallow: /admin
+Disallow: /admin/
+Disallow: /user
+Disallow: /user/
+Disallow: /login
+Disallow: /signup
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /book-puja
+Disallow: /kundli-making/payment/
+Disallow: /kundli-making/success/
+Disallow: /newsletter/unsubscribe
+Disallow: /403
+Disallow: /api/
+
+Sitemap: https://ujjayini-pooja.sosapient.in/sitemap.xml

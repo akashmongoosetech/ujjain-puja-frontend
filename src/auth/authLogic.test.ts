@@ -38,7 +38,7 @@ test('password hashing stores non-plaintext salted digest and verifies correctly
 });
 
 test('user login accepts email, username, and mobile number', () => {
-  const byEmail = authenticateUser(SEED_USERS, 'user@ujjainpuja.com', 'User@123');
+  const byEmail = authenticateUser(SEED_USERS, 'user@ujjayini-pooja.sosapient.in', 'User@123');
   assert.equal(byEmail.ok, true);
 
   const byUsername = authenticateUser(SEED_USERS, 'demo_user', 'User@123');
@@ -47,26 +47,26 @@ test('user login accepts email, username, and mobile number', () => {
   const byMobile = authenticateUser(SEED_USERS, '9876543210', 'User@123');
   assert.equal(byMobile.ok, true);
 
-  const wrongPwd = authenticateUser(SEED_USERS, 'user@ujjainpuja.com', 'Wrong@123');
+  const wrongPwd = authenticateUser(SEED_USERS, 'user@ujjayini-pooja.sosapient.in', 'Wrong@123');
   assert.equal(wrongPwd.ok, false);
 
   // Admin credentials must never authenticate through USER portal
-  const adminOnUser = authenticateUser(SEED_USERS, 'admin@ujjainpuja.com', 'Admin@123');
+  const adminOnUser = authenticateUser(SEED_USERS, 'admin@ujjayini-pooja.sosapient.in', 'Admin@123');
   assert.equal(adminOnUser.ok, false);
 });
 
 test('admin login accepts email, username, and mobile and rejects user accounts', () => {
-  assert.equal(authenticateAdmin(SEED_ADMINS, 'admin@ujjainpuja.com', 'Admin@123').ok, true);
+  assert.equal(authenticateAdmin(SEED_ADMINS, 'admin@ujjayini-pooja.sosapient.in', 'Admin@123').ok, true);
   assert.equal(authenticateAdmin(SEED_ADMINS, 'admin', 'Admin@123').ok, true);
   assert.equal(authenticateAdmin(SEED_ADMINS, '9876543211', 'Admin@123').ok, true);
-  assert.equal(authenticateAdmin(SEED_ADMINS, 'user@ujjainpuja.com', 'User@123').ok, false);
+  assert.equal(authenticateAdmin(SEED_ADMINS, 'user@ujjayini-pooja.sosapient.in', 'User@123').ok, false);
 });
 
 test('registerNewUserAccount rejects duplicates and always assigns USER role', () => {
   const dupEmail = registerNewUserAccount(SEED_USERS, {
     firstName: 'Test',
     lastName: 'User',
-    email: 'user@ujjainpuja.com',
+    email: 'user@ujjayini-pooja.sosapient.in',
     mobile: '9999988888',
     address: 'Ujjain',
     password: 'Password@123',
