@@ -15,6 +15,7 @@ import {
 } from '../../utils/homepageRules';
 import type { HomepagePayload } from '../../types/homepage';
 import { IMAGES } from '../../data/images';
+import { BUSINESS } from '../../config/business';
 
 export function HomePage() {
   const backendEnabled = homepageApi.isEnabled();
@@ -53,25 +54,28 @@ export function HomePage() {
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Ujjain Puja',
+        name: BUSINESS.brandName,
+        alternateName: BUSINESS.seo.alternateName,
         url: typeof window !== 'undefined' ? window.location.origin : undefined,
         description:
           'Traditional Vedic puja booking, Janam Kundli making, local sightseeing taxi, and long-distance cab booking services in Ujjain.',
-      },
-    ],
+      } as Record<string, unknown>,
+    ] as Record<string, unknown>[],
     []
   );
 
   return (
     <>
       <Seo
-        title="Ujjain Puja – Vedic Pujas, Kundli Making, Local Taxi & Cab Booking"
-        description="Discover spiritual experiences and travel services with Ujjain Puja: book authentic Vedic pujas, request Janam Kundli making, arrange local darshan taxis, or book long-distance intercity cabs."
+        title="उज्जयिनी पूजा | Ujjayini Puja – Ujjain Puja & Spiritual Services"
+        description="उज्जयिनी पूजा (Ujjayini Puja) के माध्यम से उज्जैन में उपलब्ध विभिन्न धार्मिक पूजा सेवाओं, वैदिक अनुष्ठानों और ऑनलाइन एवं ऑफलाइन पूजा बुकिंग की जानकारी प्राप्त करें।"
         canonicalPath="/"
-        ogTitle="Discover Spiritual Experiences & Travel Services | Ujjain Puja"
-        ogDescription="Explore traditional Pujas, Kundli Making, Local Taxi Booking, and Long-Distance Cab Booking in Ujjain, Madhya Pradesh."
+        ogTitle="उज्जयिनी पूजा | Ujjayini Puja – Spiritual Services in Ujjain"
+        ogDescription="Explore traditional Vedic Pujas, Kundli Making, Local Taxi & Cab Booking in Ujjain, Madhya Pradesh. उज्जयिनी पूजा के साथ प्रामाणिक आध्यात्मिक अनुभव।"
         ogImage={IMAGES.heroTemple}
         keywords={[
+          'उज्जयिनी पूजा',
+          'Ujjayini Puja',
           'Ujjain Puja',
           'Puja Booking Ujjain',
           'Janam Kundli Making',

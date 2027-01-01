@@ -887,8 +887,8 @@ export function BookingPage() {
   return (
     <>
       <Seo
-        title="Book a Puja in Ujjain – Demo Multi-Step Reservation"
-        description="Experience the 6-step online puja booking flow for traditional Ujjain ceremonies with interactive calendar, sample pricing breakdown, and confirmation receipt."
+        title="Book a Puja in Ujjain – Authentic Vedic Puja Booking | Ujjayini Puja"
+        description="Book traditional Vedic pujas in Ujjain with Ujjayini Puja. Choose from Mangal Dosh, Kaal Sarp, Rudrabhishek, Navgraha Shanti and more. Online & offline booking available."
         canonicalPath="/book-puja"
       />
 
@@ -902,7 +902,7 @@ export function BookingPage() {
                 Book Your Puja in Ujjain
               </h1>
               <p className="text-sm text-[#665045] mt-2 max-w-2xl">
-                {BUSINESS.demoNotice}
+                Select your preferred puja, date, and package. Our team will confirm availability and guide you through the booking process.
               </p>
             </div>
             {bookings.length > 0 && (
@@ -912,7 +912,7 @@ export function BookingPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#701F27]/30 bg-white text-sm font-medium text-[#701F27] hover:bg-[#FFF9F0] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <History className="w-4 h-4" aria-hidden="true" />
-                Saved Demo Bookings ({bookings.length})
+                Saved Bookings ({bookings.length})
               </button>
             )}
           </div>

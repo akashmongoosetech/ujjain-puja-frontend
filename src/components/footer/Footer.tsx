@@ -4,6 +4,7 @@ import { BUSINESS, buildWhatsAppUrl, getGoogleMapsDirectionsUrl } from '../../co
 import { NewsletterForm } from './NewsletterForm';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useMemo } from 'react';
+import { BrandLogo } from '../common/BrandLogo';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -26,13 +27,10 @@ export function Footer() {
             <div>
               <Link
                 to="/"
-                className="font-display text-2xl font-bold text-white tracking-tight hover:text-[#F3E4BE] transition-colors"
+                className="hover:opacity-80 transition-opacity"
               >
-                {BUSINESS.brandName}
+                <BrandLogo height={40} showBrandName={true} showSanskritTag={true} />
               </Link>
-              <p className="font-devanagari text-sm text-[#D4A64A] mt-1">
-                {BUSINESS.sanskritTag} · अवंतिकापुरी
-              </p>
             </div>
 
             <p className="text-sm leading-relaxed text-[#FFF9F0]/75">

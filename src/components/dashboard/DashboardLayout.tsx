@@ -6,6 +6,7 @@ import { ToastContainer } from '../common/ToastContainer';
 import { NotificationDropdown } from '../notifications/NotificationDropdown';
 import { AlertNotificationBell } from '../notifications/AlertNotificationBell';
 import { EmailInboxButton } from '../notifications/EmailInboxButton';
+import { BrandLogo } from '../common/BrandLogo';
 
 export interface DashboardNavItem {
   label: string;
@@ -79,21 +80,12 @@ export function DashboardLayout({
           isAdmin ? 'border-white/10' : 'border-[#E8D9C3]'
         }`}
       >
-        <Link to="/" className="min-w-0">
-          <span
-            className={`font-display text-xl font-bold block leading-tight truncate ${
-              isAdmin ? 'text-white' : 'text-[#701F27]'
-            }`}
-          >
-            {brandTitle}
-          </span>
-          <span
-            className={`text-[11px] block truncate ${
-              isAdmin ? 'text-[#D4A64A]' : 'text-[#665045]'
-            }`}
-          >
-            {brandSubtitle}
-          </span>
+        <Link to="/" className="min-w-0 shrink-0">
+          <BrandLogo
+            height={isAdmin ? 36 : 40}
+            showBrandName={true}
+            showSanskritTag={!isAdmin}
+          />
         </Link>
         <button
           type="button"

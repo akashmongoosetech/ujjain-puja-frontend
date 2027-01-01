@@ -245,7 +245,7 @@ describe('ChatbotWidget', () => {
   it('should show fallback card for low confidence responses', async () => {
     const { answerQueryWithPreviewRag } = await import('../../src/utils/chatRag.ts');
     vi.mocked(answerQueryWithPreviewRag).mockReturnValue({
-      reply: 'I don\\'t know',
+      reply: "I don't know",
       sources: [],
       confidence: 0.2,
       isFallback: true,

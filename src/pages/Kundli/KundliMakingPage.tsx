@@ -184,8 +184,8 @@ export function KundliMakingPage() {
             text: f.answer,
           },
         })),
-      },
-    ],
+      } as Record<string, unknown>,
+    ] as Record<string, unknown>[],
     [faqs, settings.enabled, settings.priceInr, settings.serviceDescription]
   );
 

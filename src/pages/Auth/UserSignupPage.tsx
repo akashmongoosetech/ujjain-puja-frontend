@@ -8,6 +8,7 @@ import { Seo } from '../../components/common/Seo';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useAppContext } from '../../context/AppContext';
 import { validatePasswordStrength, validateProfileImage, validateUsername } from '../../utils/validation';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 const signupSchema = z
   .object({
@@ -130,6 +131,9 @@ export function UserSignupPage() {
 
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="bg-white border border-[#E8D9C3] rounded-2xl p-7 sm:p-10 shadow-sm">
+          <Link to="/" className="mb-6 block">
+            <BrandLogo height={48} showBrandName={true} showSanskritTag={true} />
+          </Link>
           <p className="text-xs font-semibold text-[#701F27] tracking-wide">Devotee Registration</p>
           <h1 className="font-display text-3xl font-bold text-[#35251D] mt-1">
             Create Your Account

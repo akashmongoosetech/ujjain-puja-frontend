@@ -9,6 +9,7 @@ import { SafeImage } from '../../components/common/SafeImage';
 import { IMAGES } from '../../data/images';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useAppContext } from '../../context/AppContext';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(3, 'Enter your email, username, or mobile number.'),
@@ -91,7 +92,9 @@ export function UserLoginPage() {
               className="w-full h-full object-cover opacity-75"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#24130D]/90 via-[#351A13]/40 to-transparent flex flex-col justify-end p-8 text-white">
-              <p className="font-devanagari text-sm text-[#F3E4BE]">उज्जैन पूजा</p>
+              <Link to="/" className="mb-4">
+                <BrandLogo height={48} showBrandName={true} showSanskritTag={true} />
+              </Link>
               <h2 className="font-display text-3xl font-bold mt-1">
                 Your Devotee Portal
               </h2>

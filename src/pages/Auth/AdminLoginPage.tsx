@@ -7,6 +7,7 @@ import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
 import { useAdminAuth } from '../../auth/AdminAuthContext';
 import { useAppContext } from '../../context/AppContext';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 const adminLoginSchema = z.object({
   identifier: z.string().trim().min(3, 'Enter admin email, username, or mobile number.'),
@@ -69,6 +70,9 @@ export function AdminLoginPage() {
       <div className="min-h-screen bg-[#261813] flex items-center justify-center p-4 temple-lattice">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl border border-[#D4A64A]/40 overflow-hidden">
           <div className="bg-[#701F27] px-8 py-6 text-white">
+            <Link to="/" className="mb-3 block">
+              <BrandLogo height={40} showBrandName={true} showSanskritTag={true} />
+            </Link>
             <div className="flex items-center gap-2.5 text-[#F3E4BE] text-xs font-medium mb-2">
               <ShieldCheck className="w-4 h-4 text-[#D4A64A]" aria-hidden="true" />
               Authorized Personnel Only

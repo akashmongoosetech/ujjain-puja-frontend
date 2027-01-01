@@ -16,6 +16,7 @@ import { LOCAL_TAXI_LIST } from '../../data/travelContent';
 import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useDataStore } from '../../context/DataStoreContext';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 type DesktopMenuKey = 'pujas' | 'services' | 'explore' | null;
 type MobileSectionKey = 'pujas' | 'services' | 'explore' | null;
@@ -159,14 +160,14 @@ export function Header() {
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6 lg:gap-8">
-        {/* Zone 1: Single clean display wordmark */}
+        {/* Zone 1: Official logo with Hindi brand name */}
         <Link
           to="/"
-          className={`font-display text-[22px] sm:text-2xl font-bold tracking-tight text-[#701F27] whitespace-nowrap shrink-0 hover:text-[#54151B] origin-left transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`shrink-0 hover:opacity-80 transition-opacity origin-left transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             scrolled ? 'scale-[0.94]' : 'scale-100'
           }`}
         >
-          {BUSINESS.brandName}
+          <BrandLogo height={52} showBrandName={true} />
         </Link>
 
         {/* Zone 2: Spacious, calm 5-item primary navigation with structured dropdowns */}
@@ -479,11 +480,8 @@ export function Header() {
               className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-[#FFF9F0]/98 backdrop-blur-sm border-l border-[#E8D9C3]/80 z-[80] shadow-[-16px_0_48px_-12px_rgba(31,18,12,0.32)] flex flex-col lg:hidden overflow-y-auto will-change-transform"
             >
               <div className="h-16 px-5 border-b border-[#E8D9C3] flex items-center justify-between shrink-0 sticky top-0 bg-[#FFF9F0]/95 backdrop-blur-sm z-10">
-                <Link
-                  to="/"
-                  className="font-display text-xl font-bold text-[#701F27]"
-                >
-                  {BUSINESS.brandName}
+                <Link to="/" className="shrink-0">
+                  <BrandLogo height={44} showBrandName={true} />
                 </Link>
                 <button
                   type="button"
