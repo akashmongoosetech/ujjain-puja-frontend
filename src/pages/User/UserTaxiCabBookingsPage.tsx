@@ -12,12 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import { localTaxiApi, longDistanceCabApi } from '../../services/travelApi';
 import {
   CAB_PREFERENCE_LABELS,
   LOCAL_TAXI_SERVICE_LABELS,
-  buildTravelWhatsAppUrl,
   formatPickupTime12h,
   formatTravelApiError,
   formatTravelDate,
@@ -372,14 +371,14 @@ export function UserTaxiCabBookingsPage() {
 
             <div className="pt-4 border-t border-[#E8D9C3] grid sm:grid-cols-2 gap-2.5">
               <a
-                href={SITE_CONFIG.phoneHref}
+                href={BUSINESS.phone.href}
                 className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
                 Call Admin
               </a>
               <a
-                href={buildTravelWhatsAppUrl(
+                href={buildWhatsAppUrl(
                   `Namaste, checking status for my Local Taxi booking Ref: ${selectedLocal.bookingReference} (${LOCAL_TAXI_SERVICE_LABELS[selectedLocal.serviceType]}).`
                 )}
                 target="_blank"
@@ -491,14 +490,14 @@ export function UserTaxiCabBookingsPage() {
 
             <div className="pt-4 border-t border-[#E8D9C3] grid sm:grid-cols-2 gap-2.5">
               <a
-                href={SITE_CONFIG.phoneHref}
+                href={BUSINESS.phone.href}
                 className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
                 Call Admin
               </a>
               <a
-                href={buildTravelWhatsAppUrl(
+                href={buildWhatsAppUrl(
                   `Namaste, checking status for my Cab booking Ref: ${selectedCab.bookingReference} (${selectedCab.pickupCity} to ${selectedCab.dropCity}).`
                 )}
                 target="_blank"

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import { SITE_CONFIG } from '../../data/images';
-import { buildWhatsAppLink } from '../../utils/format';
+import { Mail, MapPin, MessageCircle, Phone, Map, Clock } from 'lucide-react';
+import { BUSINESS, buildWhatsAppUrl, getGoogleMapsDirectionsUrl } from '../../config/business';
 import { NewsletterForm } from './NewsletterForm';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useMemo } from 'react';
@@ -13,9 +12,10 @@ export function Footer() {
     () => [...pujas].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0)).slice(0, 4),
     [pujas]
   );
-  const whatsappUrl = buildWhatsAppLink(
+  const whatsappUrl = buildWhatsAppUrl(
     'Namaste, I have a question about traditional pujas or travel services in Ujjain.'
   );
+  const googleMapsUrl = getGoogleMapsDirectionsUrl();
 
   return (
     <footer className="bg-[#2B1D16] text-[#FFF9F0]/90 border-t-2 border-[#D4A64A]/85 mt-auto">
@@ -28,10 +28,10 @@ export function Footer() {
                 to="/"
                 className="font-display text-2xl font-bold text-white tracking-tight hover:text-[#F3E4BE] transition-colors"
               >
-                {SITE_CONFIG.brandName}
+                {BUSINESS.brandName}
               </Link>
               <p className="font-devanagari text-sm text-[#D4A64A] mt-1">
-                {SITE_CONFIG.sanskritTag} · अवंतिकापुरी
+                {BUSINESS.sanskritTag} · अवंतिकापुरी
               </p>
             </div>
 
@@ -43,21 +43,28 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-[#FFF9F0]/75 pt-1">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#D4A64A] mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="leading-snug">{SITE_CONFIG.address}</span>
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors leading-snug underline underline-offset-2"
+                >
+                  <address className="not-italic">{BUSINESS.address.full}</address>
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#D4A64A] shrink-0" aria-hidden="true" />
-                <a href={SITE_CONFIG.phoneHref} className="hover:text-white transition-colors tabular-nums">
-                  {SITE_CONFIG.phoneDisplay}
+                <a href={BUSINESS.phone.href} className="hover:text-white transition-colors tabular-nums">
+                  {BUSINESS.phone.display}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D4A64A] shrink-0" aria-hidden="true" />
                 <a
-                  href={`mailto:${SITE_CONFIG.email}`}
+                  href={`mailto:${BUSINESS.email.primary}`}
                   className="hover:text-white transition-colors break-all"
                 >
-                  {SITE_CONFIG.email}
+                  {BUSINESS.email.primary}
                 </a>
               </li>
             </ul>
@@ -74,18 +81,27 @@ export function Footer() {
                 WhatsApp Enquiry
               </a>
               <a
-                href={SITE_CONFIG.phoneHref}
-                aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                href={BUSINESS.phone.href}
+                aria-label={`Call ${BUSINESS.phone.display}`}
                 className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#F3E4BE]/25 bg-white/5 hover:bg-white/10 text-[#F3E4BE] transition-colors shrink-0"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
               </a>
               <a
-                href={`mailto:${SITE_CONFIG.email}`}
-                aria-label={`Email ${SITE_CONFIG.email}`}
+                href={`mailto:${BUSINESS.email.primary}`}
+                aria-label={`Email ${BUSINESS.email.primary}`}
                 className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#F3E4BE]/25 bg-white/5 hover:bg-white/10 text-[#F3E4BE] transition-colors shrink-0"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get directions on Google Maps"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#F3E4BE]/25 bg-white/5 hover:bg-white/10 text-[#F3E4BE] transition-colors shrink-0"
+              >
+                <Map className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -181,7 +197,7 @@ export function Footer() {
         {/* Bottom Legal & Portal Bar */}
         <div className="mt-12 pt-6 border-t border-white/15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-[#FFF9F0]/65">
           <p className="leading-relaxed">
-            © {currentYear} {SITE_CONFIG.brandName}. All rights reserved. Not affiliated with any
+            © {currentYear} {BUSINESS.brandName}. All rights reserved. Not affiliated with any
             official temple trust.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

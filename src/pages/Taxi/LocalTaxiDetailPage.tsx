@@ -7,12 +7,11 @@ import { SafeImage } from '../../components/common/SafeImage';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { Accordion } from '../../components/common/Accordion';
 import { LocalTaxiBookingForm } from '../../components/travel/LocalTaxiBookingForm';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import {
   LOCAL_TAXI_DESTINATIONS,
   LOCAL_TAXI_LIST,
 } from '../../data/travelContent';
-import { buildTravelWhatsAppUrl } from '../../utils/travelRules';
 import type { LocalTaxiServiceType } from '../../types/travel';
 
 interface LocalTaxiDetailPageProps {
@@ -48,7 +47,7 @@ export function LocalTaxiDetailPage({ serviceType }: LocalTaxiDetailPageProps) {
     [dest]
   );
 
-  const waUrl = buildTravelWhatsAppUrl(
+  const waUrl = buildWhatsAppUrl(
     `Namaste, I would like to enquire about ${dest.title}.`
   );
 
@@ -106,7 +105,7 @@ export function LocalTaxiDetailPage({ serviceType }: LocalTaxiDetailPageProps) {
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
-                  href={SITE_CONFIG.phoneHref}
+                  href={BUSINESS.phone.href}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/12 hover:bg-white/22 border border-[#F3E4BE]/55 text-white text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                   <Phone className="w-4 h-4" aria-hidden="true" />
@@ -183,11 +182,11 @@ export function LocalTaxiDetailPage({ serviceType }: LocalTaxiDetailPageProps) {
               </ul>
               <div className="pt-4 border-t border-[#E8D9C3] grid sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                 <a
-                  href={SITE_CONFIG.phoneHref}
+                  href={BUSINESS.phone.href}
                   className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#701F27] hover:bg-[#54151B] text-white text-sm font-semibold transition-colors"
                 >
                   <Phone className="w-4 h-4" aria-hidden="true" />
-                  Call Admin ({SITE_CONFIG.phoneDisplay})
+                  Call Admin
                 </a>
                 <a
                   href={waUrl}

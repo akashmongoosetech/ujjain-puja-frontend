@@ -8,6 +8,7 @@ import {
   resolveAbsoluteAssetUrl,
   safeJsonLdStringify,
 } from '../../utils/seoRules';
+import { BUSINESS, getOrganizationSchema as getBusinessOrganizationSchema } from '../../config/business';
 
 interface SeoProps {
   title: string;
@@ -262,12 +263,6 @@ export function Seo({
 /**
  * Honest baseline Organization schema using verified regional identity only
  * (no unverified/placeholder street address, no fabricated ratings or reviews).
+ * Built from centralized BUSINESS config for consistency.
  */
-export const ORGANIZATION_SCHEMA = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Ujjain Puja',
-  description:
-    'Platform for exploring and booking traditional Hindu pujas, Janam Kundli making, local sightseeing taxis, and long-distance intercity cabs in Ujjain, Madhya Pradesh.',
-  areaServed: ['Ujjain', 'Indore', 'Nalkheda', 'Omkareshwar'],
-};
+export const ORGANIZATION_SCHEMA = getBusinessOrganizationSchema();

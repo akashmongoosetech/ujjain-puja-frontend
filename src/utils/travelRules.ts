@@ -1,5 +1,4 @@
-import { SITE_CONFIG } from '../data/images';
-import { buildWhatsAppLink } from './format';
+import { BUSINESS, buildWhatsAppUrl } from '../config/business';
 import type {
   CabPreference,
   LocalTaxiServiceType,
@@ -174,10 +173,8 @@ export function getTravelStatusTone(status: TravelBookingStatus): string {
 }
 
 export function buildTravelWhatsAppUrl(summary: string): string {
-  // WhatsApp number is now managed by backend admin settings.
-  // Fallback to empty string if not configured.
-  const whatsappNumber = (SITE_CONFIG.whatsappNumber || '').trim();
-  return whatsappNumber ? buildWhatsAppLink(summary, whatsappNumber) : 'Contact admin directly';
+  const whatsappNumber = BUSINESS.whatsapp.number;
+  return whatsappNumber ? buildWhatsAppUrl(summary) : 'Contact admin directly';
 }
 
 export function formatTravelApiError(err: unknown, fallback: string): string {

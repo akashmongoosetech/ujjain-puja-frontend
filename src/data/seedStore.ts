@@ -14,6 +14,7 @@ import { IMAGES } from './images';
 import { buildStandardPackages } from './packages';
 import type { Puja } from '../types';
 import { getDefaultModeConfig, getModePackagePrice } from '../utils/pujaMode';
+import { BUSINESS } from '../config/business';
 
 export const EXTRA_PUJAS: Puja[] = [
   {
@@ -128,27 +129,28 @@ function makeUser(
   };
 }
 
+// Seed users with official business domain emails
 export const SEED_USERS: UserAccount[] = [
   makeUser(
     1,
     'Aarav',
     'Sharma',
     'demo_user',
-    'user@ujjayini-pooja.sosapient.in',
+    'user@sosapient.in',
     '9876543210',
     '42 Vijay Nagar, Indore, Madhya Pradesh 452010',
     'User@123',
     65
   ),
-  makeUser(2, 'Priya', 'Kulkarni', 'priya_k', 'priya.kulkarni@example.com', '9820123402', '18 Kothrud, Pune, Maharashtra', 'DemoPass@2', 58),
-  makeUser(3, 'Rohan', 'Deshmukh', 'rohan_d', 'rohan.deshmukh@example.com', '9820123403', '9 Civil Lines, Nagpur, Maharashtra', 'DemoPass@3', 50),
-  makeUser(4, 'Meera', 'Joshi', 'meera_j', 'meera.joshi@example.com', '9820123404', '27 Malviya Nagar, Jaipur, Rajasthan', 'DemoPass@4', 44),
-  makeUser(5, 'Siddharth', 'Verma', 'siddharth_v', 'siddharth.verma@example.com', '9820123405', '12 Navrangpura, Ahmedabad, Gujarat', 'DemoPass@5', 38),
-  makeUser(6, 'Kavita', 'Rao', 'kavita_r', 'kavita.rao@example.com', '9820123406', '5 Banjara Hills, Hyderabad, Telangana', 'DemoPass@6', 31),
-  makeUser(7, 'Vikramjit', 'Singh', 'vikram_s', 'vikramjit.singh@example.com', '9820123407', '81 Sector 17, Chandigarh', 'DemoPass@7', 25),
-  makeUser(8, 'Ananya', 'Patel', 'ananya_p', 'ananya.patel@example.com', '9820123408', '33 Alkapuri, Vadodara, Gujarat', 'DemoPass@8', 18),
-  makeUser(9, 'Rajesh', 'Tiwari', 'rajesh_t', 'rajesh.tiwari@example.com', '9820123409', '14 Arera Colony, Bhopal, Madhya Pradesh', 'DemoPass@9', 11),
-  makeUser(10, 'Neha', 'Gupta', 'neha_g', 'neha.gupta@example.com', '9820123410', '66 Gomti Nagar, Lucknow, Uttar Pradesh', 'DemoPass@10', 5, 'INACTIVE'),
+  makeUser(2, 'Priya', 'Kulkarni', 'priya_k', 'priya.kulkarni@sosapient.in', '9820123402', '18 Kothrud, Pune, Maharashtra', 'DemoPass@2', 58),
+  makeUser(3, 'Rohan', 'Deshmukh', 'rohan_d', 'rohan.deshmukh@sosapient.in', '9820123403', '9 Civil Lines, Nagpur, Maharashtra', 'DemoPass@3', 50),
+  makeUser(4, 'Meera', 'Joshi', 'meera_j', 'meera.joshi@sosapient.in', '9820123404', '27 Malviya Nagar, Jaipur, Rajasthan', 'DemoPass@4', 44),
+  makeUser(5, 'Siddharth', 'Verma', 'siddharth_v', 'siddharth.verma@sosapient.in', '9820123405', '12 Navrangpura, Ahmedabad, Gujarat', 'DemoPass@5', 38),
+  makeUser(6, 'Kavita', 'Rao', 'kavita_r', 'kavita.rao@sosapient.in', '9820123406', '5 Banjara Hills, Hyderabad, Telangana', 'DemoPass@6', 31),
+  makeUser(7, 'Vikramjit', 'Singh', 'vikram_s', 'vikramjit.singh@sosapient.in', '9820123407', '81 Sector 17, Chandigarh', 'DemoPass@7', 25),
+  makeUser(8, 'Ananya', 'Patel', 'ananya_p', 'ananya.patel@sosapient.in', '9820123408', '33 Alkapuri, Vadodara, Gujarat', 'DemoPass@8', 18),
+  makeUser(9, 'Rajesh', 'Tiwari', 'rajesh_t', 'rajesh.tiwari@sosapient.in', '9820123409', '14 Arera Colony, Bhopal, Madhya Pradesh', 'DemoPass@9', 11),
+  makeUser(10, 'Neha', 'Gupta', 'neha_g', 'neha.gupta@sosapient.in', '9820123410', '66 Gomti Nagar, Lucknow, Uttar Pradesh', 'DemoPass@10', 5, 'INACTIVE'),
 ];
 
 export const SEED_ADMINS: AdminAccount[] = [
@@ -156,8 +158,8 @@ export const SEED_ADMINS: AdminAccount[] = [
     id: 'ADM-001',
     username: 'admin',
     fullName: 'Pt. Govind Narayan Sharma',
-    email: 'admin@ujjayini-pooja.sosapient.in',
-    mobile: '9876543211',
+    email: BUSINESS.email.primary,
+    mobile: BUSINESS.phone.raw,
     title: 'Chief Coordinator & Administrator',
     role: 'ADMIN',
     status: 'ACTIVE',
@@ -169,8 +171,8 @@ export const SEED_ADMINS: AdminAccount[] = [
     id: 'ADM-002',
     username: 'ops_admin',
     fullName: 'Sunita Shastri',
-    email: 'operations@ujjayini-pooja.sosapient.in',
-    mobile: '9876543212',
+    email: BUSINESS.email.support,
+    mobile: BUSINESS.phone.raw,
     title: 'Ritual Operations Manager',
     role: 'ADMIN',
     status: 'ACTIVE',
@@ -188,7 +190,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 18,
     specialization: ['Mangal Dosh Puja', 'Bhat Puja', 'Maha Mangal Puja'],
     languages: ['Sanskrit', 'Hindi'],
-    mobile: '9826001001',
+    mobile: BUSINESS.phone.raw,
     address: 'Mangalnath Road, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -202,7 +204,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 15,
     specialization: ['Navgraha Shanti Puja', 'Grah Dosh Puja', 'Kaal Sarp Dosh Puja'],
     languages: ['Sanskrit', 'Hindi', 'English'],
-    mobile: '9826001002',
+    mobile: BUSINESS.phone.raw,
     address: 'Harsiddhi Marg, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -216,7 +218,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 22,
     specialization: ['Rudrabhishek Puja', 'Laghu Rudrabhishek', 'Mahamrityunjaya Jaap'],
     languages: ['Sanskrit', 'Hindi', 'Marathi'],
-    mobile: '9826001003',
+    mobile: BUSINESS.phone.raw,
     address: 'Ram Ghat Precinct, Ujjain, MP',
     availability: 'BUSY',
     status: 'ACTIVE',
@@ -230,7 +232,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 14,
     specialization: ['Pitra Dosh Puja', 'Kaal Sarp Dosh Puja'],
     languages: ['Sanskrit', 'Hindi', 'Gujarati'],
-    mobile: '9826001004',
+    mobile: BUSINESS.phone.raw,
     address: 'Siddhwat Ghat Road, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -244,7 +246,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 20,
     specialization: ['Sarva Dosh Nivaran Puja', 'Angarak Dosh Puja', 'Shani Dosh Puja'],
     languages: ['Sanskrit', 'Hindi'],
-    mobile: '9826001005',
+    mobile: BUSINESS.phone.raw,
     address: 'Mahakal Lok Colony, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -258,7 +260,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 11,
     specialization: ['Satyanarayan Puja', 'Ganesh Puja', 'Lakshmi Puja'],
     languages: ['Sanskrit', 'Hindi', 'English'],
-    mobile: '9826001006',
+    mobile: BUSINESS.phone.raw,
     address: 'Freeganj, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -272,7 +274,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 16,
     specialization: ['Kaal Bhairav Puja', 'Maa Baglamukhi Puja'],
     languages: ['Sanskrit', 'Hindi'],
-    mobile: '9826001007',
+    mobile: BUSINESS.phone.raw,
     address: 'Bhairavgarh Road, Ujjain, MP',
     availability: 'ON_LEAVE',
     status: 'ACTIVE',
@@ -286,7 +288,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 13,
     specialization: ['Mangalnath Puja', 'Bhat Puja', 'Mangal Dosh Puja'],
     languages: ['Sanskrit', 'Hindi', 'Marathi'],
-    mobile: '9826001008',
+    mobile: BUSINESS.phone.raw,
     address: 'Ankpat Marg, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -300,7 +302,7 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 19,
     specialization: ['Shiva Shringar & Sankalp', 'Rudrabhishek Puja'],
     languages: ['Sanskrit', 'Hindi'],
-    mobile: '9826001009',
+    mobile: BUSINESS.phone.raw,
     address: 'Patni Bazar, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'ACTIVE',
@@ -314,11 +316,11 @@ export const SEED_PANDITS: PanditRecord[] = [
     experienceYears: 9,
     specialization: ['Navgraha Shanti Puja', 'Shani Dosh Puja'],
     languages: ['Sanskrit', 'Hindi'],
-    mobile: '9826001010',
+    mobile: BUSINESS.phone.raw,
     address: 'Nanakheda, Ujjain, MP',
     availability: 'AVAILABLE',
     status: 'INACTIVE',
-    bio: 'Currently inactive sample profile for directory filter testing.',
+    bio: 'Currently inactive profile for directory filter testing.',
     createdAt: subDays(new Date(), 80).toISOString(),
   },
 ];
@@ -524,12 +526,12 @@ export const SEED_NOTIFICATIONS: AppNotification[] = Array.from({ length: 15 }).
 });
 
 export const SEED_SETTINGS: PlatformSettings = {
-  platformName: 'Ujjain Puja',
-  supportPhone: '+91 734 000 0000',
-  supportEmail: 'seva@ujjainpuja.example',
+  platformName: BUSINESS.brandName,
+  supportPhone: BUSINESS.phone.display,
+  supportEmail: BUSINESS.email.primary,
   taxRatePercent: 5,
   arrangementFeeInr: 251,
   maintenanceMode: false,
   allowNewRegistrations: true,
-  announcementBanner: 'Frontend demonstration mode — sample bookings & simulated roles stored locally.',
+  announcementBanner: BUSINESS.tagline,
 };

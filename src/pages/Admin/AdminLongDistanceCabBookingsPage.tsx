@@ -13,7 +13,7 @@ import { Seo } from '../../components/common/Seo';
 import { useAppContext } from '../../context/AppContext';
 import { HUB_CITY_OPTIONS } from '../../data/travelContent';
 import { longDistanceCabApi } from '../../services/travelApi';
-import { buildWhatsAppLink } from '../../utils/format';
+import { buildWhatsAppUrl } from '../../config/business';
 import {
   CAB_PREFERENCE_LABELS,
   TRAVEL_ALLOWED_TRANSITIONS,
@@ -492,7 +492,7 @@ export function AdminLongDistanceCabBookingsPage() {
                   Call Customer
                 </a>
                 <a
-                  href={buildWhatsAppLink(
+                  href={buildWhatsAppUrl(
                     `Namaste ${activeBooking.fullName}, regarding your Cab request ${activeBooking.bookingReference} (${activeBooking.pickupCity} to ${activeBooking.dropCity}).`,
                     `91${activeBooking.mobileNumber.replace(/[^\d]/g, '').slice(-10)}`
                   )}

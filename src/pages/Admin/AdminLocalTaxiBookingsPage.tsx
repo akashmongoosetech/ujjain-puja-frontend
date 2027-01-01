@@ -13,7 +13,7 @@ import { Seo } from '../../components/common/Seo';
 import { useAppContext } from '../../context/AppContext';
 import { LOCAL_TAXI_LIST } from '../../data/travelContent';
 import { localTaxiApi } from '../../services/travelApi';
-import { buildWhatsAppLink } from '../../utils/format';
+import { buildWhatsAppUrl } from '../../config/business';
 import {
   LOCAL_TAXI_SERVICE_LABELS,
   TRAVEL_ALLOWED_TRANSITIONS,
@@ -477,7 +477,7 @@ export function AdminLocalTaxiBookingsPage() {
                   Call Customer
                 </a>
                 <a
-                  href={buildWhatsAppLink(
+                  href={buildWhatsAppUrl(
                     `Namaste ${activeBooking.fullName}, regarding your Local Taxi request ${activeBooking.bookingReference}.`,
                     `91${activeBooking.mobileNumber.replace(/[^\d]/g, '').slice(-10)}`
                   )}

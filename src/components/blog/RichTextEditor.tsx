@@ -233,7 +233,7 @@ export function RichTextEditor({
               type="url"
               value={modalUrl}
               onChange={(e) => setModalUrl(e.target.value)}
-              placeholder={modalMode === 'link' ? 'https://example.com' : 'https://example.com/image.jpg'}
+              placeholder={modalMode === 'link' ? 'https://ujjayini-pooja.sosapient.in' : 'https://ujjayini-pooja.sosapient.in/assets/images/hero_mahakaleshwar_ujjain.jpg'}
               className="px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-white text-xs text-[#35251D]"
             />
             <input

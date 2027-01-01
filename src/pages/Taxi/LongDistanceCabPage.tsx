@@ -6,13 +6,12 @@ import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { SafeImage } from '../../components/common/SafeImage';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { LongDistanceCabBookingForm } from '../../components/travel/LongDistanceCabBookingForm';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import {
   HUB_CITY_OPTIONS,
   POPULAR_CAB_ROUTES,
   TRAVEL_IMAGES,
 } from '../../data/travelContent';
-import { buildTravelWhatsAppUrl } from '../../utils/travelRules';
 
 export function LongDistanceCabPage() {
   const [searchParams] = useSearchParams();
@@ -56,7 +55,7 @@ export function LongDistanceCabPage() {
     []
   );
 
-  const waUrl = buildTravelWhatsAppUrl(
+  const waUrl = buildWhatsAppUrl(
     'Namaste, I would like to enquire about a long-distance intercity cab.'
   );
 
@@ -115,7 +114,7 @@ export function LongDistanceCabPage() {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
               <a
-                href={SITE_CONFIG.phoneHref}
+                href={BUSINESS.phone.href}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/12 hover:bg-white/22 border border-[#F3E4BE]/55 text-white text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
@@ -195,7 +194,7 @@ export function LongDistanceCabPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
-              href={SITE_CONFIG.phoneHref}
+              href={BUSINESS.phone.href}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] text-white text-sm font-semibold transition-colors whitespace-nowrap"
             >
               <Phone className="w-4 h-4" aria-hidden="true" />

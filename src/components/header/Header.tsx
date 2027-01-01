@@ -13,8 +13,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { LOCAL_TAXI_LIST } from '../../data/travelContent';
-import { SITE_CONFIG } from '../../data/images';
-import { buildWhatsAppLink } from '../../utils/format';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useDataStore } from '../../context/DataStoreContext';
 
@@ -134,7 +133,7 @@ export function Header() {
         : 'after:bg-[#E87516] after:scale-x-0 hover:after:scale-x-100'
     }`;
 
-  const whatsappUrl = buildWhatsAppLink(
+  const whatsappUrl = buildWhatsAppUrl(
     'Namaste, I would like information about booking a traditional puja or travel service in Ujjain.'
   );
 
@@ -167,7 +166,7 @@ export function Header() {
             scrolled ? 'scale-[0.94]' : 'scale-100'
           }`}
         >
-          {SITE_CONFIG.brandName}
+          {BUSINESS.brandName}
         </Link>
 
         {/* Zone 2: Spacious, calm 5-item primary navigation with structured dropdowns */}
@@ -484,7 +483,7 @@ export function Header() {
                   to="/"
                   className="font-display text-xl font-bold text-[#701F27]"
                 >
-                  {SITE_CONFIG.brandName}
+                  {BUSINESS.brandName}
                 </Link>
                 <button
                   type="button"

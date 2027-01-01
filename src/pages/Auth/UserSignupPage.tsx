@@ -239,7 +239,7 @@ export function UserSignupPage() {
                   type="email"
                   autoComplete="email"
                   {...register('email')}
-                  placeholder="devotee@example.com"
+                  placeholder="devotee@sosapient.in"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8D9C3] bg-[#FFF9F0]/60 text-sm"
                 />
                 {errors.email && (

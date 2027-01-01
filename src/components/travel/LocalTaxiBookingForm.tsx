@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useAppContext } from '../../context/AppContext';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS } from '../../config/business';
 import { LOCAL_TAXI_DESTINATIONS, LOCAL_TAXI_LIST } from '../../data/travelContent';
 import { localTaxiApi } from '../../services/travelApi';
 import {
@@ -292,11 +292,11 @@ export function LocalTaxiBookingForm({
 
         <div className="grid sm:grid-cols-2 gap-3">
           <a
-            href={SITE_CONFIG.phoneHref}
+            href={BUSINESS.phone.href}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold transition-colors"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
-            Call Admin ({SITE_CONFIG.phoneDisplay})
+            Call Admin ({BUSINESS.phone.display})
           </a>
           <a
             href={waUrl}
@@ -348,11 +348,11 @@ export function LocalTaxiBookingForm({
           </h3>
         </div>
         <a
-          href={SITE_CONFIG.phoneHref}
+          href={BUSINESS.phone.href}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#701F27] hover:text-[#E87516] whitespace-nowrap"
         >
           <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-          {SITE_CONFIG.phoneDisplay}
+          {BUSINESS.phone.display}
         </a>
       </div>
 
@@ -461,7 +461,7 @@ export function LocalTaxiBookingForm({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="devotee@sosapient.in"
               className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E8D9C3] bg-[#FFFDF9] text-sm text-[#35251D] focus:outline-none focus:ring-2 focus:ring-[#E87516]/40"
             />
           </div>

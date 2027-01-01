@@ -6,7 +6,7 @@ import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { SafeImage } from '../../components/common/SafeImage';
 import { Accordion } from '../../components/common/Accordion';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import {
   LOCAL_TAXI_LIST,
   POPULAR_CAB_ROUTES,
@@ -15,7 +15,6 @@ import {
   TRAVEL_IMAGES,
   TRAVEL_WHY_CHOOSE,
 } from '../../data/travelContent';
-import { buildTravelWhatsAppUrl } from '../../utils/travelRules';
 
 export function TaxiBookingHubPage() {
   const schema = useMemo(
@@ -44,7 +43,7 @@ export function TaxiBookingHubPage() {
     []
   );
 
-  const waUrl = buildTravelWhatsAppUrl(
+  const waUrl = buildWhatsAppUrl(
     'Namaste, I would like to enquire about Taxi & Cab booking in Ujjain and nearby destinations.'
   );
 
@@ -325,11 +324,11 @@ export function TaxiBookingHubPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <a
-              href={SITE_CONFIG.phoneHref}
+              href={BUSINESS.phone.href}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold transition-colors"
             >
               <Phone className="w-4 h-4" aria-hidden="true" />
-              Call Admin ({SITE_CONFIG.phoneDisplay})
+              Call Admin ({BUSINESS.phone.display})
             </a>
             <a
               href={waUrl}

@@ -399,7 +399,7 @@ export function AdminGalleryFormPage() {
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder={
                     isImage
-                      ? 'https://example.com/images/ujjain-mahakal-temple.jpg'
+                      ? 'https://ujjayini-pooja.sosapient.in/assets/images/hero_mahakaleshwar_ujjain.jpg'
                       : 'https://www.youtube.com/watch?v=... or https://vimeo.com/... or .mp4'
                   }
                   className={`${inputCls} font-mono text-xs`}

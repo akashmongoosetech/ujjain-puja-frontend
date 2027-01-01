@@ -641,7 +641,7 @@ export function AdminBlogFormPage() {
                                 type="url"
                                 value={sec.imageUrl || ''}
                                 onChange={(e) => updateSection(sec.clientKey, { imageUrl: e.target.value })}
-                                placeholder="https://example.com/section-image.jpg"
+                                placeholder="https://ujjayini-pooja.sosapient.in/assets/images/hero_mahakaleshwar_ujjain.jpg"
                                 className={inputCls}
                               />
                             </div>
@@ -914,7 +914,7 @@ export function AdminBlogFormPage() {
                   type="url"
                   value={featuredImage}
                   onChange={(e) => setFeaturedImage(e.target.value)}
-                  placeholder="https://example.com/cover.jpg"
+                  placeholder="https://ujjayini-pooja.sosapient.in/assets/images/hero_mahakaleshwar_ujjain.jpg"
                   className={inputCls}
                 />
               </div>

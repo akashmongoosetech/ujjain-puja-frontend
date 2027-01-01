@@ -18,7 +18,8 @@ import { PujaCard } from '../../components/puja/PujaCard';
 import { ALL_PUJAS } from '../../data/pujas';
 import { getCategoryBySlug } from '../../data/categories';
 import { getRelatedPujas } from '../../utils/catalog';
-import { buildWhatsAppLink, formatINR } from '../../utils/format';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
+import { formatINR } from '../../utils/format';
 import { useDataStore } from '../../context/DataStoreContext';
 import { getAvailableModes, getEffectiveModeConfig } from '../../utils/pujaMode';
 import { PujaModeBadge } from '../../components/puja/PujaModeBadge';
@@ -138,7 +139,7 @@ export function PujaDetailPage() {
   const related = getRelatedPujas(catalog, resolvedPuja, 3);
   const availableModes = getAvailableModes(resolvedPuja);
   const modeCfg = getEffectiveModeConfig(resolvedPuja);
-  const whatsappUrl = buildWhatsAppLink(
+  const whatsappUrl = buildWhatsAppUrl(
     `Namaste, I would like to enquire about ${resolvedPuja.name} (${resolvedActivePackage.name} package) in Ujjain.`
   );
 

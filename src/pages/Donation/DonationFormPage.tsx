@@ -421,7 +421,7 @@ export function DonationFormPage() {
                       id="email"
                       type="email"
                       {...register('email')}
-                      placeholder="you@example.com"
+                      placeholder="devotee@sosapient.in"
                       className={`w-full px-3.5 py-2.5 rounded-lg border bg-[#FAF7F2] text-sm ${
                         errors.email ? 'border-rose-500' : 'border-[#E5DDD0]'
                       }`}

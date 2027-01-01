@@ -161,7 +161,7 @@ export function ChatFallbackCard({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="devotee@sosapient.in"
                 className="w-full px-3 py-1.5 rounded-lg border border-[#E8D9C3] bg-white text-xs text-[#35251D] placeholder:text-[#665045]/60"
               />
               {errors.email && <p className="text-[11px] text-rose-700 mt-0.5">{errors.email}</p>}

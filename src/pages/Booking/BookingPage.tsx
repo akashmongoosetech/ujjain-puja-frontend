@@ -29,13 +29,13 @@ import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { BookingCalendar } from '../../components/booking/BookingCalendar';
 import { SafeImage } from '../../components/common/SafeImage';
 import { ALL_PUJAS } from '../../data/pujas';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS, buildWhatsAppUrl } from '../../config/business';
 import {
   calculatePriceBreakdown,
   generateDemoBookingId,
   getSampleSlotAvailability,
 } from '../../utils/booking';
-import { buildWhatsAppLink, formatINR } from '../../utils/format';
+import { formatINR } from '../../utils/format';
 import { useAppContext } from '../../context/AppContext';
 import { useUserAuth } from '../../auth/UserAuthContext';
 import { useDataStore } from '../../context/DataStoreContext';
@@ -902,7 +902,7 @@ export function BookingPage() {
                 Book Your Puja in Ujjain
               </h1>
               <p className="text-sm text-[#665045] mt-2 max-w-2xl">
-                {SITE_CONFIG.demoNotice}
+                {BUSINESS.demoNotice}
               </p>
             </div>
             {bookings.length > 0 && (
@@ -1315,7 +1315,7 @@ export function BookingPage() {
                       id="email"
                       type="email"
                       {...register('email')}
-                      placeholder="name@example.com"
+                      placeholder="devotee@sosapient.in"
                       className="w-full px-3.5 py-2.5 rounded-lg border border-[#E8D9C3] bg-[#FFF9F0]/50 text-sm text-[#35251D]"
                     />
                     {errors.email && (
@@ -1988,7 +1988,7 @@ export function BookingPage() {
                       Download Receipt
                     </button>
                     <a
-                      href={buildWhatsAppLink(
+                      href={buildWhatsAppUrl(
                         `Namaste, my booking reference is ${confirmedBooking.bookingId} for ${confirmedBooking.pujaName} (${confirmedBooking.packageName}) on ${confirmedBooking.date}. Payment status: ${payStatus}.`
                       )}
                       target="_blank"

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Flame, PhoneCall } from 'lucide-react';
-import { SITE_CONFIG } from '../../data/images';
+import { BUSINESS } from '../../config/business';
 
 export function HomePageCTA() {
   return (
@@ -39,7 +39,7 @@ export function HomePageCTA() {
             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg border border-[#F3E4BE]/55 text-[#F3E4BE] hover:bg-white/10 font-semibold text-sm transition-colors whitespace-nowrap"
           >
             <PhoneCall className="w-4 h-4" aria-hidden="true" />
-            Contact Us ({SITE_CONFIG.phoneDisplay})
+            Contact Us ({BUSINESS.phone.display})
           </Link>
         </div>
       </div>

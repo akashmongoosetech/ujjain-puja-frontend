@@ -5,6 +5,7 @@ import { useAppContext } from '../../context/AppContext';
 import { chatApi } from '../../services/chatApi';
 import { onKnowledgeSyncUpdate, onKnowledgeSyncProgress } from '../../services/socketClient';
 import type { KnowledgeSyncStatus } from '../../types/chat';
+import { BUSINESS } from '../../config/business';
 
 export function AdminChatbotSettingsSection() {
   const { chatbotSettings, updateChatbotSettings, pujas, categories, pandits } = useDataStore();
@@ -238,7 +239,7 @@ export function AdminChatbotSettingsSection() {
               id="cb-phone"
               value={contactNumber}
               onChange={(e) => setContactNumber(e.target.value)}
-              placeholder="+91 734 000 0000"
+              placeholder={BUSINESS.phone.display}
               className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm tabular-nums"
             />
           </div>
@@ -250,7 +251,7 @@ export function AdminChatbotSettingsSection() {
               id="cb-whatsapp"
               value={whatsappNumber}
               onChange={(e) => setWhatsappNumber(e.target.value)}
-              placeholder="917340000000"
+              placeholder={BUSINESS.whatsapp.number}
               className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm tabular-nums"
             />
           </div>
