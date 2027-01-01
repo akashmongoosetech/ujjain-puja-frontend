@@ -23,6 +23,25 @@ export interface ChatFallbackContact {
   fallbackMessage: string;
 }
 
+export type ChatIntent =
+  | 'greeting'
+  | 'farewell'
+  | 'thanks'
+  | 'general_conversation'
+  | 'puja_information'
+  | 'puja_pricing'
+  | 'puja_categories'
+  | 'booking_information'
+  | 'online_offline_booking'
+  | 'pandit_information'
+  | 'payment_information'
+  | 'donation_information'
+  | 'booking_status'
+  | 'payment_status'
+  | 'website_navigation'
+  | 'contact_request'
+  | 'unknown';
+
 export interface ChatMessageItem {
   id: string;
   sessionId: string;
@@ -36,7 +55,11 @@ export interface ChatMessageItem {
   failed?: boolean;
   errorMessage?: string;
   streaming?: boolean;
+  searchEngine?: string;
   createdAt: string;
+  intent?: ChatIntent;
+  requiresHumanSupport?: boolean;
+  showContactForm?: boolean;
 }
 
 export interface CustomerQueryRecord {

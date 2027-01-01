@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useAppContext } from '../../context/AppContext';
 import { chatApi } from '../../services/chatApi';
+import { onKnowledgeSyncUpdate, onKnowledgeSyncProgress } from '../../services/socketClient';
 import type { KnowledgeSyncStatus } from '../../types/chat';
 
 export function AdminChatbotSettingsSection() {
@@ -37,6 +38,37 @@ export function AdminChatbotSettingsSection() {
   const [syncStatus, setSyncStatus] = useState<KnowledgeSyncStatus | null>(null);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<string | null>(null);
+  const [syncStage, setSyncStage] = useState<string | null>(null);
+
+  // Listen for real-time knowledge sync updates
+  useEffect(() => {
+    if (!backendEnabled) return;
+
+    const unsubUpdate = onKnowledgeSyncUpdate((data) => {
+      if (data.status) {
+        setSyncStatus(data.status);
+        setSyncing(false);
+        setSyncProgress(null);
+        setSyncStage(null);
+      }
+    });
+
+    const unsubProgress = onKnowledgeSyncProgress((data) => {
+      setSyncStage(data.stage || null);
+      setSyncProgress(data.message || null);
+      if (data.stage === 'embedding') {
+        setSyncing(true);
+      } else if (data.stage === 'complete' || data.stage === 'error') {
+        setSyncing(false);
+      }
+    });
+
+    return () => {
+      unsubUpdate();
+      unsubProgress();
+    };
+  }, [backendEnabled]);
 
   useEffect(() => {
     if (!backendEnabled) return;
@@ -304,10 +336,45 @@ export function AdminChatbotSettingsSection() {
             disabled={syncing}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E87516] hover:bg-[#C8600D] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {syncing ? 'Syncing...' : 'Sync Knowledge Now'}
+            {syncing ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                Syncing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                Sync Knowledge Now
+              </>
+            )}
           </button>
         </div>
+
+        {/* Real-time sync progress indicator */}
+        {(syncing || syncStage) && (
+          <div className="rounded-lg bg-[#FAF7F2] border border-[#E87516]/30 p-4 space-y-2">
+            <div className="flex items-center gap-2 text-sm">
+              {syncStage === 'error' ? (
+                <AlertCircle className="w-4 h-4 text-[#E87516]" />
+              ) : syncStage === 'complete' ? (
+                <CheckCircle className="w-4 h-4 text-[#228B22]" />
+              ) : (
+                <Loader2 className="w-4 h-4 animate-spin text-[#E87516]" />
+              )}
+              <span className="font-medium text-[#35251D]">
+                {syncStage === 'starting' && 'Initializing...'}
+                {syncStage === 'collecting' && 'Collecting documents...'}
+                {syncStage === 'cleaning' && 'Cleaning orphaned vectors...'}
+                {syncStage === 'embedding' && 'Generating embeddings...'}
+                {syncStage === 'complete' && 'Sync completed successfully'}
+                {syncStage === 'error' && 'Sync failed'}
+              </span>
+            </div>
+            {syncProgress && (
+              <p className="text-xs text-[#665045] ml-6">{syncProgress}</p>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
           <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
@@ -334,6 +401,50 @@ export function AdminChatbotSettingsSection() {
               {backendEnabled
                 ? (syncStatus?.byStatus?.INDEXED ?? 0)
                 : pujas.length + categories.length + activePanditCount}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm pt-2 border-t border-[#E5DDD0]">
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Indexed</p>
+            <p className="font-display text-xl font-bold text-[#228B22] tabular-nums">
+              {backendEnabled ? (syncStatus?.byStatus?.INDEXED ?? 0) : pujas.length + categories.length + activePanditCount}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Pending</p>
+            <p className="font-display text-xl font-bold text-[#E87516] tabular-nums">
+              {backendEnabled ? (syncStatus?.byStatus?.PENDING ?? 0) : 0}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Failed</p>
+            <p className="font-display text-xl font-bold text-[#DC2626] tabular-nums">
+              {backendEnabled ? (syncStatus?.byStatus?.FAILED ?? 0) : 0}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm pt-2">
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Queue Depth</p>
+            <p className="font-display text-xl font-bold text-[#35251D] tabular-nums">
+              {backendEnabled ? (syncStatus?.queueDepth ?? 0) : 0}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Last Sync Status</p>
+            <p className="font-display text-lg font-bold text-[#701F27] tabular-nums">
+              {backendEnabled ? (syncStatus?.syncMeta?.lastSyncStatus ?? 'IDLE') : 'N/A'}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] p-3">
+            <p className="text-[11px] text-[#665045]">Last Sync</p>
+            <p className="font-display text-lg font-bold text-[#701F27] tabular-nums">
+              {backendEnabled && syncStatus?.syncMeta?.lastFullSyncAt
+                ? new Date(syncStatus.syncMeta.lastFullSyncAt).toLocaleString()
+                : 'Never'}
             </p>
           </div>
         </div>

@@ -16,12 +16,11 @@ No secret values are printed below.
 | JWT_SECRET | env.js (auth) | JWT signing secret | Yes (prod) | dev_only_change_this_secret_before_deploy_32chars | Both |
 | JWT_EXPIRES_IN | env.js | JWT expiry | No | 7d | Both |
 | JWT_COOKIE_NAME | env.js, middleware/auth.js | Auth cookie name | No | poojan_token | Both |
-| SMTP_HOST | env.js, emailService | SMTP host | No | '' | Both |
-| SMTP_PORT | env.js | SMTP port | No | 587 | Both |
-| SMTP_SECURE | env.js | SMTP secure (TLS) | No | false | Both |
-| SMTP_USER | env.js, emailService | SMTP username | No | '' | Both |
-| SMTP_PASS | env.js, emailService | SMTP password | No | '' | Both |
-| SMTP_FROM | env.js, emailService | From address | No | Ujjain Puja <noreply@ujjayini-pooja.sosapient.in> | Both |
+| BREVO_API_KEY | env.js, emailService | Brevo API key (server-side only) | Yes (prod) | '' | Both |
+| EMAIL_FROM | env.js, emailService | Sender email | No | admin@sosapient.in | Both |
+| EMAIL_FROM_NAME | env.js, emailService | Sender display name | No | Ujjayini Puja | Both |
+| ADMIN_EMAIL | env.js, notificationService | Admin notification address | No | admin@sosapient.in | Both |
+| EMAIL_REPLY_TO | env.js, emailService | Default Reply-To | No | admin@sosapient.in | Both |
 | OTP_EXPIRY_MINUTES | env.js, otpService | OTP expiry | No | 5 | Both |
 | OTP_RESEND_COOLDOWN_SECONDS | env.js, authController | OTP resend cooldown | No | 30 | Both |
 | OTP_MAX_ATTEMPTS | env.js, authController | Max OTP attempts | No | 5 | Both |

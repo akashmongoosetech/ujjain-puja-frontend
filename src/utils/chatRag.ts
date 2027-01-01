@@ -56,7 +56,7 @@ const STOP_WORDS = new Set([
 ]);
 
 const FOLLOW_UP_PATTERN =
-  /\b(it|its|this|that|price|cost|fee|fees|duration|online|offline|samagri|benefits?|mode)\b|(इसकी|इसका|इसके|उसकी|उसका|कीमत|फीस|दक्षिणा|कितना|कितनी|समय|अवधि)/i;
+  /\b(it|its|this|that|price|cost|fee|fees|duration|online|offline|book|booking|samagri|benefits?|mode|pandit|priest|category|categories|contact|phone|email|whatsapp|support|help)\b|(इसकी|इसका|इसके|उसकी|उसका|कीमत|फीस|दक्षिणा|कैसे|कितना|कितनी|समय|अवधि|बुक|बुकिंग|पंडित|श्रेणी|संपर्क|नंबर)/i;
 
 const CATALOG_LIST_PATTERN =
   /(कौन[\s-]*कौन\s*सी\s*पूजा|which\s+pujas?|list\s+(?:of\s+)?pujas?|all\s+pujas?|available\s+pujas?|sabhi\s+puja|kaun\s*kaun\s*si\s*puja)/i;
@@ -358,6 +358,7 @@ export interface PreviewRagResult {
   confidence: number;
   isFallback: boolean;
   fallbackContact: ChatFallbackContact | null;
+  searchEngine: string;
 }
 
 export function answerQueryWithPreviewRag({
@@ -420,7 +421,7 @@ export function answerQueryWithPreviewRag({
   if (CATALOG_LIST_PATTERN.test(cleanQuery)) {
     const topPujas = pujas.slice(0, 8);
     if (topPujas.length === 0) {
-      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact };
+      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact, searchEngine: 'preview_rag' };
     }
     const listLines = topPujas.map((p) => `• ${p.name} — ${formatInr(p.startingPrice)} (${p.duration})`);
     const moreCount = Math.max(0, pujas.length - topPujas.length);
@@ -450,13 +451,14 @@ export function answerQueryWithPreviewRag({
       confidence: 0.96,
       isFallback: false,
       fallbackContact: null,
+      searchEngine: 'preview_rag',
     };
   }
 
   // 2. Direct category list intent
   if (CATEGORY_LIST_PATTERN.test(cleanQuery)) {
     if (categories.length === 0) {
-      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact };
+      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact, searchEngine: 'preview_rag' };
     }
     const lines = categories.map((c) => `• ${c.name}${c.sanskritName ? ` (${c.sanskritName})` : ''}`);
     const header =
@@ -478,6 +480,7 @@ export function answerQueryWithPreviewRag({
       confidence: 0.95,
       isFallback: false,
       fallbackContact: null,
+      searchEngine: 'preview_rag',
     };
   }
 
@@ -487,7 +490,7 @@ export function answerQueryWithPreviewRag({
     const availableCount = activePandits.filter((p) => p.availability === 'AVAILABLE').length;
     const allLanguages = Array.from(new Set(activePandits.flatMap((p) => p.languages)));
     if (activePandits.length === 0) {
-      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact };
+      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact, searchEngine: 'preview_rag' };
     }
     const sampleNames = activePandits
       .slice(0, 4)
@@ -524,7 +527,7 @@ export function answerQueryWithPreviewRag({
       fallbackContact.supportEmail ? `• Email: ${fallbackContact.supportEmail}` : '',
     ].filter(Boolean);
     if (lines.length === 0) {
-      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact };
+      return { reply: fallbackContact.fallbackMessage, sources: [], confidence: 0, isFallback: true, fallbackContact, searchEngine: 'preview_rag' };
     }
     const header =
       lang === 'hi'
@@ -635,7 +638,7 @@ export function answerQueryWithPreviewRag({
 
       return { doc, score, titleHits, specificTitleHits, specificHits, hits, contextMatched: Boolean(contextSlug && doc.slug === contextSlug) };
     })
-    .filter((item) => item.hits > 0 && item.score >= Math.min(0.42, chatbotSettings.minRelevanceScore))
+    .filter((item) => item.hits > 0 && item.score >= Math.max(0.35, Math.min(0.42, chatbotSettings.minRelevanceScore * 0.8)))
     .sort((a, b) => b.specificTitleHits - a.specificTitleHits || b.score - a.score || b.titleHits - a.titleHits);
 
   // Guard against generic 1-word matches like "puja" or "price" returning unrelated pujas when a specific puja is missing/deleted
@@ -648,7 +651,14 @@ export function answerQueryWithPreviewRag({
     best.specificHits < specificQueryTokens.length &&
     !best.contextMatched;
 
-  if (!best || missesSpecificEntity || missesUniqueTitleName || (!best.contextMatched && best.titleHits === 0 && best.hits < 2)) {
+  // More lenient fallback: only fall back if truly no relevant results or completely off-topic
+  // Allow answering with lower confidence if we have some relevant content
+  const shouldFallback = !best ||
+    (missesSpecificEntity && best.score < 0.5) ||
+    (missesUniqueTitleName && best.score < 0.5) ||
+    (!best.contextMatched && best.titleHits === 0 && best.hits < 2 && best.score < 0.4);
+
+  if (shouldFallback) {
     return {
       reply:
         lang === 'hi'

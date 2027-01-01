@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Flame, MessageSquareText, Minus, RotateCw, Send, X } from 'lucide-react';
+import { Flame, MessageSquareText, Minus, RotateCw, Send, X, Wifi, WifiOff, Bot } from 'lucide-react';
 import { ALL_FAQS } from '../../data/faqs';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useAppContext } from '../../context/AppContext';
@@ -58,6 +58,7 @@ export function ChatbotWidget() {
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -86,11 +87,16 @@ export function ChatbotWidget() {
 
   // Probe backend API once; seamlessly fall back to live DataStore RAG when backend is not running
   useEffect(() => {
-    if (!chatApi.isEnabled()) return;
+    if (!chatApi.isEnabled()) {
+      setConnectionStatus('disconnected');
+      return;
+    }
     let active = true;
+    setConnectionStatus('connecting');
     chatApi.probeAvailability().then(({ online, settings: publicSettings }) => {
       if (!active) return;
       setBackendOnline(online);
+      setConnectionStatus(online ? 'connected' : 'disconnected');
       if (online && publicSettings) {
         setRemoteSettings(publicSettings);
       }
@@ -247,6 +253,9 @@ export function ChatbotWidget() {
                         confidence: meta.confidence,
                         isFallback: meta.isFallback,
                         fallbackContact: meta.fallbackContact,
+                        intent: meta.intent,
+                        requiresHumanSupport: meta.requiresHumanSupport,
+                        showContactForm: meta.showContactForm,
                       }
                     : m
                 )
@@ -430,8 +439,13 @@ export function ChatbotWidget() {
             aria-label={`Open ${activeName}`}
             className="fixed bottom-5 right-4 sm:right-6 z-40 inline-flex items-center gap-2.5 h-12 pl-3.5 pr-4 rounded-full bg-[#701F27] hover:bg-[#54151B] text-white shadow-lg border border-[#D4A64A]/60 transition-colors cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-full bg-[#E87516] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-full bg-[#E87516] flex items-center justify-center shrink-0 relative">
               <MessageSquareText className="w-4 h-4 text-white" aria-hidden="true" />
+              <span className={`absolute bottom-0 right-0 w-2 h-2 rounded-full border-2 border-[#701F27] ${
+                connectionStatus === 'connected' ? 'bg-[#228B22]' :
+                connectionStatus === 'connecting' ? 'bg-[#E87516] animate-pulse' :
+                'bg-[#DC2626]'
+              }`} aria-hidden="true" />
             </span>
             <span className="text-sm font-semibold whitespace-nowrap">{activeName}</span>
           </motion.button>
@@ -479,6 +493,25 @@ export function ChatbotWidget() {
                   >
                     <RotateCw className="w-4 h-4" aria-hidden="true" />
                   </button>
+                )}
+                {/* Connection status indicator in header */}
+                {!minimized && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium">
+                    <span className={`w-1.5 h-1.5 rounded-full ${
+                      connectionStatus === 'connected' ? 'bg-[#228B22]' :
+                      connectionStatus === 'connecting' ? 'bg-[#E87516] animate-pulse' :
+                      'bg-[#DC2626]'
+                    }`} aria-hidden="true" />
+                    <span className={`
+                      ${connectionStatus === 'connected' ? 'text-[#228B22]' :
+                      connectionStatus === 'connecting' ? 'text-[#E87516]' :
+                      'text-[#DC2626]'}
+                    `}>
+                      {connectionStatus === 'connected' ? 'AI Connected' :
+                      connectionStatus === 'connecting' ? 'Connecting...' :
+                      'Offline Mode'}
+                    </span>
+                  </span>
                 )}
                 <button
                   type="button"
@@ -547,7 +580,9 @@ export function ChatbotWidget() {
                         message={msg}
                         onRetry={(orig) => void handleSendMessage(orig)}
                       />
-                      {msg.sender === 'ASSISTANT' && !msg.streaming && msg.isFallback && (
+                      {msg.sender === 'ASSISTANT' && !msg.streaming && (
+                        (msg.isFallback && msg.confidence < 0.4) || msg.showContactForm
+                      ) && (
                         <ChatFallbackCard
                           contact={msg.fallbackContact || fallbackContactDefaults}
                           initialQuery={msg.originalQuery || ''}

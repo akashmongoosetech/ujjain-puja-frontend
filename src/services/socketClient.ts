@@ -81,3 +81,27 @@ export function onAllNotificationsRead(callback: () => void) {
     if (socket) socket.off('notification:all-read', callback);
   };
 }
+
+/**
+ * Subscribe to real-time knowledge sync updates from admin dashboard.
+ * Returns an unsubscribe function.
+ */
+export function onKnowledgeSyncUpdate(callback: (data: any) => void) {
+  if (!socket) return () => {};
+  socket.on('knowledge:sync_update', callback);
+  return () => {
+    if (socket) socket.off('knowledge:sync_update', callback);
+  };
+}
+
+/**
+ * Subscribe to real-time knowledge sync progress events.
+ * Returns an unsubscribe function.
+ */
+export function onKnowledgeSyncProgress(callback: (data: any) => void) {
+  if (!socket) return () => {};
+  socket.on('knowledge:sync_progress', callback);
+  return () => {
+    if (socket) socket.off('knowledge:sync_progress', callback);
+  };
+}

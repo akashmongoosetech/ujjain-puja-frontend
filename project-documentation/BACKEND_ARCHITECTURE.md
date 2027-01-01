@@ -15,7 +15,7 @@
 | NoSQL sanitization | express-mongo-sanitize | 2.2.0 | MongoDB injection protection |
 | Validation | express-validator + zod | 7.2.1 / 4.6.7 | Request validation |
 | File uploads | multer | 1.4.5-lts.2 | Image uploads |
-| Email | nodemailer | 11.0.0 | OTP, reset, booking confirmation |
+| Email | Brevo Transactional Email API (HTTPS API) | — | OTP, reset, booking confirmation (REST via native fetch) |
 | Logging | morgan | 1.10.0 | Dev request logging |
 | AI | @google/genai | 2.4.0 | Gemini + OpenAI providers |
 | Config | dotenv | 16.4.7 | Env loading |
@@ -147,7 +147,7 @@ SEO/ops: `WebsiteUrl`, `WebsiteChangeLog`, `SlugRedirect`, `IndexingJob`, `Index
 Connects DB, creates app, starts SEO job worker, listens on `env.port`, graceful shutdown on SIGINT/SIGTERM (stops worker, disconnects DB).
 
 ## Env Config (`src/config/env.js`)
-Loads `.env.${NODE_ENV}` then `.env`. Validates `MONGODB_URI` + `JWT_SECRET` in production. Exposes `env` object: port, nodeEnv, mongoUri, jwtSecret/expires/cookie, SMTP, OTP, payment (Cashfree), uploadDir, frontendDistDir, AI (gemini/openai), vector search, RAG, chatbot contacts, GSC/Bing, SEO job worker.
+Loads `.env.${NODE_ENV}` then `.env`. Validates `MONGODB_URI` + `JWT_SECRET` in production. Exposes `env` object: port, nodeEnv, mongoUri, jwtSecret/expires/cookie, Brevo API key/from/reply-to, OTP, payment (Cashfree), uploadDir, frontendDistDir, AI (gemini/openai), vector search, RAG, chatbot contacts, GSC/Bing, SEO job worker.
 
 ## DB Config (`src/config/db.js`)
 `connectDatabase` — Mongoose connect with `strictQuery: true`, `autoIndex: !isProd`, 10s server selection timeout. `disconnectDatabase`.
