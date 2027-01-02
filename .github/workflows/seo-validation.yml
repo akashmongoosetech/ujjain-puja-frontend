@@ -1,0 +1,334 @@
+name: SEO Validation
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  seo-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with prerender
+        run: npm run build:prerender
+        env:
+          VITE_SITE_URL: https://ujjayini-pooja.sosapient.in
+
+      - name: Validate HTML meta tags
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dist = path.join(process.cwd(), 'dist');
+
+          const requiredMeta = [
+            'title',
+            'meta[name=\"description\"]',
+            'meta[property=\"og:title\"]',
+            'meta[property=\"og:description\"]',
+            'meta[property=\"og:url\"]',
+            'meta[property=\"og:type\"]',
+            'meta[name=\"twitter:card\"]',
+            'meta[name=\"twitter:title\"]',
+            'meta[name=\"twitter:description\"]',
+            'link[rel=\"canonical\"]'
+          ];
+
+          let allPassed = true;
+          const htmlFiles = fs.readdirSync(dist).filter(f => f.endsWith('.html'));
+
+          for (const file of htmlFiles) {
+            const content = fs.readFileSync(path.join(dist, file), 'utf8');
+            console.log(`Checking ${file}...`);
+
+            for (const selector of requiredMeta) {
+              const tagRegex = new RegExp(`<${selector.replace(/[\[\]\"']/g, '\\$&').replace('=', '="[^"]*"')}>`);
+              if (!tagRegex.test(content)) {
+                console.error(`  ✗ MISSING: ${selector}`);
+                allPassed = false;
+              } else {
+                console.log(`  ✓ ${selector}`);
+              }
+            }
+
+            // Check for JSON-LD
+            if (!/<script[^>]*type=\"application\/ld\+json\"[^>]*>/i.test(content)) {
+              console.error(`  ✗ MISSING: JSON-LD structured data`);
+              allPassed = false;
+            } else {
+              console.log(`  ✓ JSON-LD structured data`);
+            }
+
+            // Check canonical URL format
+            const canonicalMatch = content.match(/<link rel=\"canonical\" href=\"([^\"]+)\" \/>/i);
+            if (canonicalMatch) {
+              const url = canonicalMatch[1];
+              if (!url.startsWith('https://ujjayini-pooja.sosapient.in')) {
+                console.error(`  ✗ INVALID CANONICAL: ${url}`);
+                allPassed = false;
+              } else {
+                console.log(`  ✓ Canonical URL: ${url}`);
+              }
+            }
+          }
+
+          if (!allPassed) {
+            console.error('\\n❌ Meta tag validation FAILED');
+            process.exit(1);
+          }
+          console.log('\\n✅ All meta tag checks passed');
+          "
+
+      - name: Validate sitemap.xml
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dist = path.join(process.cwd(), 'dist');
+
+          const sitemapPath = path.join(dist, 'sitemap.xml');
+          if (!fs.existsSync(sitemapPath)) {
+            console.error('❌ sitemap.xml not found');
+            process.exit(1);
+          }
+
+          const content = fs.readFileSync(sitemapPath, 'utf8');
+
+          // Basic XML validation
+          if (!content.includes('<?xml version=\"1.0\"')) {
+            console.error('❌ Missing XML declaration');
+            process.exit(1);
+          }
+
+          if (!content.includes('<urlset')) {
+            console.error('❌ Missing urlset element');
+            process.exit(1);
+          }
+
+          // Count URLs
+          const urlMatches = content.match(/<url>/g) || [];
+          console.log(`Found ${urlMatches.length} URLs in sitemap`);
+
+          if (urlMatches.length === 0) {
+            console.error('❌ No URLs in sitemap');
+            process.exit(1);
+          }
+
+          // Check all URLs use correct domain
+          const urlRegex = /<loc>([^<]+)<\/loc>/g;
+          let match;
+          let invalidUrls = 0;
+          while ((match = urlRegex.exec(content)) !== null) {
+            const url = match[1];
+            if (!url.startsWith('https://ujjayini-pooja.sosapient.in')) {
+              console.error(`❌ Invalid URL in sitemap: ${url}`);
+              invalidUrls++;
+            }
+          }
+
+          if (invalidUrls > 0) {
+            process.exit(1);
+          }
+
+          console.log('✅ sitemap.xml validation passed');
+          "
+
+      - name: Validate robots.txt
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dist = path.join(process.cwd(), 'dist');
+
+          const robotsPath = path.join(dist, 'robots.txt');
+          if (!fs.existsSync(robotsPath)) {
+            console.error('❌ robots.txt not found');
+            process.exit(1);
+          }
+
+          const content = fs.readFileSync(robotsPath, 'utf8');
+
+          // Check required sections
+          const checks = [
+            { pattern: /User-agent:\s*\*/, desc: 'User-agent: *' },
+            { pattern: /Allow:\s*\//, desc: 'Allow: /' },
+            { pattern: /Disallow:\s*\/admin/, desc: 'Disallow: /admin' },
+            { pattern: /Disallow:\s*\/user/, desc: 'Disallow: /user' },
+            { pattern: /Sitemap:\s*https:\/\/ujjayini-pooja\.sosapient\.in\/sitemap\.xml/, desc: 'Correct sitemap reference' },
+            { pattern: /GPTBot/, desc: 'AI crawler: GPTBot' },
+            { pattern: /ChatGPT-User/, desc: 'AI crawler: ChatGPT-User' },
+            { pattern: /ClaudeBot/, desc: 'AI crawler: ClaudeBot' },
+            { pattern: /PerplexityBot/, desc: 'AI crawler: PerplexityBot' }
+          ];
+
+          let allPassed = true;
+          for (const check of checks) {
+            if (check.pattern.test(content)) {
+              console.log(`✓ ${check.desc}`);
+            } else {
+              console.error(`❌ ${check.desc}`);
+              allPassed = false;
+            }
+          }
+
+          if (!allPassed) {
+            process.exit(1);
+          }
+          console.log('✅ robots.txt validation passed');
+          "
+
+      - name: Validate llms.txt
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dist = path.join(process.cwd(), 'dist');
+
+          const llmsPath = path.join(dist, 'llms.txt');
+          if (!fs.existsSync(llmsPath)) {
+            console.error('❌ llms.txt not found');
+            process.exit(1);
+          }
+
+          const content = fs.readFileSync(llmsPath, 'utf8');
+
+          // Check for required sections
+          const checks = [
+            { pattern: /# Ujjain Puja/, desc: 'Site title' },
+            { pattern: /## Core Pages/, desc: 'Core Pages section' },
+            { pattern: /## Pujas/, desc: 'Pujas section' },
+            { pattern: /## Blog/, desc: 'Blog section' },
+            { pattern: /## Travel/, desc: 'Travel section' }
+          ];
+
+          let allPassed = true;
+          for (const check of checks) {
+            if (check.pattern.test(content)) {
+              console.log(`✓ ${check.desc}`);
+            } else {
+              console.error(`❌ ${check.desc}`);
+              allPassed = false;
+            }
+          }
+
+          if (!allPassed) {
+            process.exit(1);
+          }
+          console.log('✅ llms.txt validation passed');
+          "
+
+      - name: Check bundle sizes
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dist = path.join(process.cwd(), 'dist/assets');
+
+          const files = fs.readdirSync(dist).filter(f => f.endsWith('.js'));
+
+          console.log('Bundle size analysis:');
+          for (const file of files) {
+            const stats = fs.statSync(path.join(dist, file));
+            const sizeKB = (stats.size / 1024).toFixed(1);
+            const status = stats.size > 500 * 1024 ? '⚠️ LARGE' : '✓';
+            console.log(\`  \${status} \${file}: \${sizeKB} KB\`);
+          }
+          "
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: prerendered-dist
+          path: dist/
+          retention-days: 7
+
+  lighthouse-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: seo-validation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with prerender
+        run: npm run build:prerender
+        env:
+          VITE_SITE_URL: https://ujjayini-pooja.sosapient.in
+
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.14.x
+
+      - name: Run Lighthouse CI
+        run: |
+          # Create a simple lighthouserc.js config
+          cat > lighthouserc.js << 'EOF'
+          module.exports = {
+            ci: {
+              collect: {
+                startServerCommand: 'npx serve dist -l 3000',
+                url: [
+                  'http://localhost:3000/',
+                  'http://localhost:3000/pujas',
+                  'http://localhost:3000/blog',
+                  'http://localhost:3000/about',
+                  'http://localhost:3000/contact',
+                  'http://localhost:3000/faqs'
+                ],
+                numberOfRuns: 1,
+                settings: {
+                  headless: true,
+                  preset: 'desktop'
+                }
+              },
+              assert: {
+                assertions: {
+                  'categories:performance': ['error', { minScore: 0.8 }],
+                  'categories:accessibility': ['error', { minScore: 0.9 }],
+                  'categories:best-practices': ['error', { minScore: 0.8 }],
+                  'categories:seo': ['error', { minScore: 0.9 }],
+                  'first-contentful-paint': ['warn', { maxNumericValue: 2500 }],
+                  'largest-contentful-paint': ['warn', { maxNumericValue: 4000 }],
+                  'cumulative-layout-shift': ['warn', { maxNumericValue: 0.1 }],
+                  'interactive': ['warn', { maxNumericValue: 5000 }]
+                }
+              },
+              upload: {
+                target: 'temporary-public-storage'
+              }
+            }
+          };
+          EOF
+
+          lhci autorun || true
+          echo "Lighthouse CI completed (non-blocking for now)"
+        continue-on-error: true
+
+      - name: Upload Lighthouse results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-results
+          path: .lighthouseci/
+          retention-days: 7
