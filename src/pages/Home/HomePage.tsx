@@ -13,7 +13,7 @@ import {
   DEFAULT_HOMEPAGE_CONFIG,
   formatHomepageError,
 } from '../../utils/homepageRules';
-import type { HomepagePayload } from '../../types/homepage';
+import type { HomepagePayload, HomepageSeo } from '../../types/homepage';
 import { IMAGES } from '../../data/images';
 import { BUSINESS } from '../../config/business';
 
@@ -47,43 +47,78 @@ export function HomePage() {
   }, [loadHomepage]);
 
   const config = payload?.config ?? DEFAULT_HOMEPAGE_CONFIG;
+  const seo = payload?.seo || {};
+
+  // Default SEO values (fallback)
+  const defaultSeo: HomepageSeo = {
+    metaTitle: 'उज्जयिनी पूजा | Ujjayini Puja – Ujjain Puja & Spiritual Services',
+    metaDescription: 'उज्जयिनी पूजा (Ujjayini Puja) के माध्यम से उज्जैन में उपलब्ध विभिन्न धार्मिक पूजा सेवाओं, वैदिक अनुष्ठानों और ऑनलाइन एवं ऑफलाइन पूजा बुकिंग की जानकारी प्राप्त करें।',
+    canonicalUrl: '/',
+    ogTitle: 'उज्जयिनी पूजा | Ujjayini Puja – Spiritual Services in Ujjain',
+    ogDescription: 'Explore traditional Vedic Pujas, Kundli Making, Local Taxi & Cab Booking in Ujjain, Madhya Pradesh. उज्जयिनी पूजा के साथ प्रामाणिक आध्यात्मिक अनुभव।',
+    ogImageUrl: IMAGES.heroTemple,
+    twitterTitle: 'Ujjayini Puja – Ujjain Spiritual Services',
+    twitterDescription: 'Traditional Vedic Pujas, Kundli Making, Local Taxi & Cab Booking in Ujjain, Madhya Pradesh.',
+    twitterImageUrl: IMAGES.heroTemple,
+    focusKeyword: 'Ujjain Puja',
+    secondaryKeywords: ['Puja Booking Ujjain', 'Janam Kundli Making', 'Local Taxi Booking Ujjain', 'Long Distance Cab Ujjain Indore', 'Ujjain Darshan Taxi'],
+    schemaType: 'WebSite',
+    noIndex: false,
+    noFollow: false,
+  };
+
+  const metaTitle = seo.metaTitle || defaultSeo.metaTitle;
+  const metaDescription = seo.metaDescription || defaultSeo.metaDescription;
+  const canonicalUrl = seo.canonicalUrl || defaultSeo.canonicalUrl;
+  const ogTitle = seo.ogTitle || defaultSeo.ogTitle;
+  const ogDescription = seo.ogDescription || defaultSeo.ogDescription;
+  const ogImageUrl = seo.ogImageUrl || defaultSeo.ogImageUrl;
+  const twitterTitle = seo.twitterTitle || defaultSeo.twitterTitle;
+  const twitterDescription = seo.twitterDescription || defaultSeo.twitterDescription;
+  const twitterImageUrl = seo.twitterImageUrl || defaultSeo.twitterImageUrl;
+  const focusKeyword = seo.focusKeyword || defaultSeo.focusKeyword;
+  const secondaryKeywords = seo.secondaryKeywords || defaultSeo.secondaryKeywords;
+  const schemaType = seo.schemaType || defaultSeo.schemaType;
+  const noIndex = seo.noIndex ?? defaultSeo.noIndex;
+  const noFollow = seo.noFollow ?? defaultSeo.noFollow;
 
   const homeSchema = useMemo(
     () => [
       ORGANIZATION_SCHEMA,
       {
         '@context': 'https://schema.org',
-        '@type': 'WebSite',
+        '@type': schemaType,
         name: BUSINESS.brandName,
         alternateName: BUSINESS.seo.alternateName,
         url: typeof window !== 'undefined' ? window.location.origin : undefined,
-        description:
-          'Traditional Vedic puja booking, Janam Kundli making, local sightseeing taxi, and long-distance cab booking services in Ujjain.',
+        description: metaDescription,
+        image: ogImageUrl,
       } as Record<string, unknown>,
     ] as Record<string, unknown>[],
-    []
+    [schemaType, metaDescription, ogImageUrl]
   );
 
   return (
     <>
       <Seo
-        title="उज्जयिनी पूजा | Ujjayini Puja – Ujjain Puja & Spiritual Services"
-        description="उज्जयिनी पूजा (Ujjayini Puja) के माध्यम से उज्जैन में उपलब्ध विभिन्न धार्मिक पूजा सेवाओं, वैदिक अनुष्ठानों और ऑनलाइन एवं ऑफलाइन पूजा बुकिंग की जानकारी प्राप्त करें।"
-        canonicalPath="/"
-        ogTitle="उज्जयिनी पूजा | Ujjayini Puja – Spiritual Services in Ujjain"
-        ogDescription="Explore traditional Vedic Pujas, Kundli Making, Local Taxi & Cab Booking in Ujjain, Madhya Pradesh. उज्जयिनी पूजा के साथ प्रामाणिक आध्यात्मिक अनुभव।"
-        ogImage={IMAGES.heroTemple}
-        keywords={[
-          'उज्जयिनी पूजा',
-          'Ujjayini Puja',
-          'Ujjain Puja',
-          'Puja Booking Ujjain',
-          'Janam Kundli Making',
-          'Local Taxi Booking Ujjain',
-          'Long Distance Cab Ujjain Indore',
-          'Ujjain Darshan Taxi',
-        ]}
+        title={metaTitle}
+        description={metaDescription}
+        canonicalPath={canonicalUrl}
+        ogTitle={ogTitle}
+        ogDescription={ogDescription}
+        ogImage={ogImageUrl}
+        twitterTitle={twitterTitle}
+        twitterDescription={twitterDescription}
+        twitterImage={twitterImageUrl}
+        keywords={[focusKeyword, ...secondaryKeywords].filter(Boolean)}
         schema={homeSchema}
+        noIndex={noIndex}
+        noFollow={noFollow}
+        htmlLang="en-IN"
+        hreflangAlternates={{
+          'en-IN': canonicalUrl,
+          'x-default': canonicalUrl,
+        }}
       />
 
       {/* 1. Hero Section */}

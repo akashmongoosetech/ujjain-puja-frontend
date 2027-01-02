@@ -1,5 +1,5 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { FolderTree, ImageIcon, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { FolderTree, ImageIcon, Pencil, Plus, Trash2, Upload, X, Search, Globe, Twitter, Hash } from 'lucide-react';
 import type { PujaCategory } from '../../types';
 import { Seo } from '../../components/common/Seo';
 import { ConfirmModal } from '../../components/dashboard/ConfirmModal';
@@ -28,6 +28,22 @@ export function AdminCategoriesPage() {
   const [deleteTarget, setDeleteTarget] = useState<PujaCategory | null>(null);
   const [reassignToId, setReassignToId] = useState('');
 
+  // SEO fields
+  const [metaTitle, setMetaTitle] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
+  const [canonicalUrl, setCanonicalUrl] = useState('');
+  const [ogTitle, setOgTitle] = useState('');
+  const [ogDescription, setOgDescription] = useState('');
+  const [ogImageUrl, setOgImageUrl] = useState('');
+  const [twitterTitle, setTwitterTitle] = useState('');
+  const [twitterDescription, setTwitterDescription] = useState('');
+  const [twitterImageUrl, setTwitterImageUrl] = useState('');
+  const [focusKeyword, setFocusKeyword] = useState('');
+  const [secondaryKeywords, setSecondaryKeywords] = useState('');
+  const [schemaType, setSchemaType] = useState('CollectionPage');
+  const [noIndex, setNoIndex] = useState(false);
+  const [noFollow, setNoFollow] = useState(false);
+
   const pujaCountMap = useMemo(() => {
     const map = new Map<string, number>();
     for (const cat of categories) {
@@ -48,6 +64,20 @@ export function AdminCategoriesPage() {
     setKeyDeities('');
     setImage('');
     setImageName('');
+    setMetaTitle('');
+    setMetaDescription('');
+    setCanonicalUrl('');
+    setOgTitle('');
+    setOgDescription('');
+    setOgImageUrl('');
+    setTwitterTitle('');
+    setTwitterDescription('');
+    setTwitterImageUrl('');
+    setFocusKeyword('');
+    setSecondaryKeywords('');
+    setSchemaType('CollectionPage');
+    setNoIndex(false);
+    setNoFollow(false);
     setFormError('');
     setImageError('');
     setFormOpen(false);
@@ -59,6 +89,7 @@ export function AdminCategoriesPage() {
   };
 
   const openEditForm = (cat: PujaCategory) => {
+    const seo = cat.seo || {};
     setEditingId(cat.id ?? `cat-${cat.slug}`);
     setName(cat.name);
     setSanskritName(cat.sanskritName);
@@ -68,6 +99,20 @@ export function AdminCategoriesPage() {
     setKeyDeities(cat.keyDeities);
     setImage(cat.image);
     setImageName('');
+    setMetaTitle(seo.metaTitle || '');
+    setMetaDescription(seo.metaDescription || '');
+    setCanonicalUrl(seo.canonicalUrl || '');
+    setOgTitle(seo.ogTitle || '');
+    setOgDescription(seo.ogDescription || '');
+    setOgImageUrl(seo.ogImageUrl || '');
+    setTwitterTitle(seo.twitterTitle || '');
+    setTwitterDescription(seo.twitterDescription || '');
+    setTwitterImageUrl(seo.twitterImageUrl || '');
+    setFocusKeyword(seo.focusKeyword || '');
+    setSecondaryKeywords(Array.isArray(seo.secondaryKeywords) ? seo.secondaryKeywords.join(', ') : '');
+    setSchemaType(seo.schemaType || 'CollectionPage');
+    setNoIndex(seo.noIndex || false);
+    setNoFollow(seo.noFollow || false);
     setFormError('');
     setImageError('');
     setFormOpen(true);
@@ -127,6 +172,23 @@ export function AdminCategoriesPage() {
 
     const safeImg = image && isSafeImageSrc(image) ? image : IMAGES.heroTemple;
 
+    const seoPayload = {
+      metaTitle: metaTitle.trim(),
+      metaDescription: metaDescription.trim(),
+      canonicalUrl: canonicalUrl.trim(),
+      ogTitle: ogTitle.trim(),
+      ogDescription: ogDescription.trim(),
+      ogImageUrl: ogImageUrl.trim(),
+      twitterTitle: twitterTitle.trim(),
+      twitterDescription: twitterDescription.trim(),
+      twitterImageUrl: twitterImageUrl.trim(),
+      focusKeyword: focusKeyword.trim(),
+      secondaryKeywords: secondaryKeywords.split(',').map(k => k.trim()).filter(Boolean),
+      schemaType,
+      noIndex,
+      noFollow,
+    };
+
     if (editingId) {
       const res = await updateCategory(editingId, {
         name: cleanName,
@@ -137,6 +199,7 @@ export function AdminCategoriesPage() {
         keyDeities: keyDeities.trim() || 'Lord Mahakaleshwar',
         image: safeImg,
         imageAlt: `${cleanName} rituals in Ujjain`,
+        seo: seoPayload,
       });
       if (!res.ok) {
         setFormError(res.error ?? 'Could not update category.');
@@ -160,6 +223,7 @@ export function AdminCategoriesPage() {
         image: safeImg,
         imageAlt: `${cleanName} rituals in Ujjain`,
         iconKey: 'flame',
+        seo: seoPayload,
       };
       const res = await addCategory(created);
       if (!res.ok) {
@@ -406,6 +470,218 @@ export function AdminCategoriesPage() {
                 </div>
               </div>
             </div>
+
+            {/* SEO Settings */}
+            <fieldset className="border border-[#E5DDD0] rounded-xl p-4 space-y-4 bg-[#FAF7F2]">
+              <legend className="font-display text-sm font-semibold text-[#35251D] flex items-center gap-2">
+                <Globe className="w-4 h-4 text-[#E87516]" />
+                SEO Settings (Optional)
+              </legend>
+              <p className="text-[11px] text-[#665045]">Leave blank to auto-generate from category name and description.</p>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cat-meta-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                    Meta Title
+                  </label>
+                  <input
+                    id="cat-meta-title"
+                    value={metaTitle}
+                    onChange={(e) => setMetaTitle(e.target.value)}
+                    placeholder="Auto: {name} in Ujjain"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    maxLength={160}
+                  />
+                  <p className="text-[11px] text-[#665045] mt-1">Max 160 chars</p>
+                </div>
+                <div>
+                  <label htmlFor="cat-canonical" className="block text-xs font-medium text-[#35251D] mb-1">
+                    Canonical URL
+                  </label>
+                  <input
+                    id="cat-canonical"
+                    value={canonicalUrl}
+                    onChange={(e) => setCanonicalUrl(e.target.value)}
+                    placeholder="Auto: /puja-categories/{slug}"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="cat-meta-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Meta Description
+                </label>
+                <textarea
+                  id="cat-meta-desc"
+                  rows={2}
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="Auto: {shortDescription}"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  maxLength={320}
+                />
+                <p className="text-[11px] text-[#665045] mt-1">Max 320 chars</p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cat-focus-kw" className="block text-xs font-medium text-[#35251D] mb-1">
+                    Primary Focus Keyword
+                  </label>
+                  <input
+                    id="cat-focus-kw"
+                    value={focusKeyword}
+                    onChange={(e) => setFocusKeyword(e.target.value)}
+                    placeholder="e.g., vastu shanti puja ujjain"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cat-secondary-kw" className="block text-xs font-medium text-[#35251D] mb-1">
+                    Secondary Keywords (comma-separated)
+                  </label>
+                  <input
+                    id="cat-secondary-kw"
+                    value={secondaryKeywords}
+                    onChange={(e) => setSecondaryKeywords(e.target.value)}
+                    placeholder="vastu puja, home shanti, ujjain rituals"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-4 pt-2 border-t border-[#E5DDD0]">
+                <div>
+                  <label htmlFor="cat-schema" className="block text-xs font-medium text-[#35251D] mb-1">
+                    Schema Type
+                  </label>
+                  <select
+                    id="cat-schema"
+                    value={schemaType}
+                    onChange={(e) => setSchemaType(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  >
+                    <option value="CollectionPage">CollectionPage</option>
+                    <option value="ItemList">ItemList</option>
+                    <option value="WebPage">WebPage</option>
+                  </select>
+                </div>
+                <div className="flex items-end gap-4">
+                  <label className="inline-flex items-center gap-2 cursor-pointer flex-1">
+                    <input
+                      type="checkbox"
+                      checked={noIndex}
+                      onChange={(e) => setNoIndex(e.target.checked)}
+                      className="accent-[#701F27]"
+                    />
+                    <span className="text-xs text-[#35251D]">noindex</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer flex-1">
+                    <input
+                      type="checkbox"
+                      checked={noFollow}
+                      onChange={(e) => setNoFollow(e.target.checked)}
+                      className="accent-[#701F27]"
+                    />
+                    <span className="text-xs text-[#35251D]">nofollow</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5DDD0]">
+                <div>
+                  <label htmlFor="cat-og-title" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Search className="w-3 h-3" />
+                    Open Graph Title
+                  </label>
+                  <input
+                    id="cat-og-title"
+                    value={ogTitle}
+                    onChange={(e) => setOgTitle(e.target.value)}
+                    placeholder="Auto: {metaTitle}"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    maxLength={160}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cat-twitter-title" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Twitter className="w-3 h-3" />
+                    Twitter Title
+                  </label>
+                  <input
+                    id="cat-twitter-title"
+                    value={twitterTitle}
+                    onChange={(e) => setTwitterTitle(e.target.value)}
+                    placeholder="Auto: {metaTitle}"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    maxLength={160}
+                  />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cat-og-desc" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Search className="w-3 h-3" />
+                    Open Graph Description
+                  </label>
+                  <textarea
+                    id="cat-og-desc"
+                    rows={2}
+                    value={ogDescription}
+                    onChange={(e) => setOgDescription(e.target.value)}
+                    placeholder="Auto: {metaDescription}"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    maxLength={320}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cat-twitter-desc" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Twitter className="w-3 h-3" />
+                    Twitter Description
+                  </label>
+                  <textarea
+                    id="cat-twitter-desc"
+                    rows={2}
+                    value={twitterDescription}
+                    onChange={(e) => setTwitterDescription(e.target.value)}
+                    placeholder="Auto: {metaDescription}"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    maxLength={320}
+                  />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cat-og-image" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Search className="w-3 h-3" />
+                    Open Graph Image URL
+                  </label>
+                  <input
+                    id="cat-og-image"
+                    value={ogImageUrl}
+                    onChange={(e) => setOgImageUrl(e.target.value)}
+                    placeholder="Auto: category image"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cat-twitter-image" className="block text-xs font-medium text-[#35251D] mb-1 flex items-center gap-1">
+                    <Twitter className="w-3 h-3" />
+                    Twitter Image URL
+                  </label>
+                  <input
+                    id="cat-twitter-image"
+                    value={twitterImageUrl}
+                    onChange={(e) => setTwitterImageUrl(e.target.value)}
+                    placeholder="Auto: category image"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                  />
+                </div>
+              </div>
+            </fieldset>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button

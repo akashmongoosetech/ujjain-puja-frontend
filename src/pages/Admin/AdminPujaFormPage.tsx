@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ImageIcon, Landmark, Upload, Video } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ImageIcon, Landmark, Sparkles, Upload, Video } from 'lucide-react';
 import type { Puja, PujaModeConfig, TimeSlot } from '../../types';
 import { Seo } from '../../components/common/Seo';
 import { useDataStore } from '../../context/DataStoreContext';
@@ -9,6 +9,7 @@ import { buildStandardPackages } from '../../data/packages';
 import { IMAGES } from '../../data/images';
 import { DEFAULT_ONLINE_INSTRUCTIONS, getEffectiveModeConfig } from '../../utils/pujaMode';
 import { isSafeImageSrc, isValidSlug, slugifyText, validateProfileImage } from '../../utils/validation';
+import { seoApi } from '../../services/seoApi';
 
 const ALL_TIME_SLOTS: TimeSlot[] = ['Morning', 'Afternoon', 'Evening'];
 
@@ -52,6 +53,10 @@ export function AdminPujaFormPage() {
   );
   const [seoCanonicalUrl, setSeoCanonicalUrl] = useState(existing?.seo?.canonicalUrl ?? '');
   const [seoNoIndex, setSeoNoIndex] = useState(Boolean(existing?.seo?.noIndex));
+
+  // AI SEO Generation State
+  const [aiSeoLoading, setAiSeoLoading] = useState(false);
+  const [aiSeoError, setAiSeoError] = useState('');
 
   const initialModeCfg: PujaModeConfig = existing
     ? getEffectiveModeConfig(existing)
@@ -116,6 +121,47 @@ export function AdminPujaFormPage() {
     setAvailableTimeSlots((prev) =>
       prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot]
     );
+  };
+
+  const handleGenerateAiSeo = async () => {
+    if (!name.trim() || !slug.trim()) return;
+    setAiSeoLoading(true);
+    setAiSeoError('');
+    try {
+      const selectedCat = categories.find((c) => (c.id ?? `cat-${c.slug}`) === categoryId);
+      const res = await seoApi.generatePujaSeo({
+        name: name.trim(),
+        slug: slug.trim(),
+        category: selectedCat?.name || '',
+        shortDescription: shortDescription.trim(),
+        significance: significance.trim(),
+        location: location.trim(),
+        packages: [
+          { name: 'Standard', price: Number(onlinePrice) || 2400 },
+          { name: 'Premium', price: Number(offlinePrice) || 3100 },
+        ],
+        faqs: [
+          { question: 'Is puja samagri included?', answer: 'Yes, authentic samagri is arranged for standard and premium packages in Ujjain.' },
+          { question: 'Can I book online?', answer: 'Yes, online puja booking is available with live video streaming.' },
+        ],
+      });
+      if (res.data) {
+        setSeoMetaTitle(res.data.metaTitle || '');
+        setSeoMetaDescription(res.data.metaDescription || '');
+        setSeoFocusKeyword(res.data.focusKeyword || '');
+        setSeoSecondaryKeywords((res.data.secondaryKeywords || []).join(', '));
+        setSeoCanonicalUrl(res.data.canonicalUrl || '');
+      }
+      showToast({
+        type: 'success',
+        title: 'AI SEO Generated',
+        description: 'Review and adjust the generated SEO fields before saving.',
+      });
+    } catch (err) {
+      setAiSeoError(err instanceof Error ? err.message : 'Failed to generate SEO. Please try again.');
+    } finally {
+      setAiSeoLoading(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -672,14 +718,40 @@ export function AdminPujaFormPage() {
 
           {/* SEO & Discovery Settings */}
           <div className="pt-4 border-t border-[#EFE6D8] space-y-4">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-[#35251D]">
-                SEO &amp; Search Visibility
-              </h2>
-              <p className="text-xs text-[#665045] mt-0.5">
-                Optional overrides. Safe defaults are automatically generated from the puja name and description if left blank.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#35251D]">
+                  SEO &amp; Search Visibility
+                </h2>
+                <p className="text-xs text-[#665045] mt-0.5">
+                  Optional overrides. Safe defaults are automatically generated from the puja name and description if left blank.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleGenerateAiSeo}
+                disabled={aiSeoLoading || !name.trim() || !slug.trim()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E87516] hover:bg-[#C8600D] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"
+              >
+                {aiSeoLoading ? (
+                  <>
+                    <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Generate SEO with AI
+                  </>
+                )}
+              </button>
             </div>
+
+            {aiSeoError && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                {aiSeoError}
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>

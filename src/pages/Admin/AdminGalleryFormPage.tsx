@@ -4,10 +4,12 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   Film,
   Image as ImageIcon,
   Loader2,
   Save,
+  Settings,
 } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
 import { GalleryMediaPlayer } from '../../components/gallery/GalleryMediaPlayer';
@@ -18,7 +20,7 @@ import {
   parseVideoUrl,
   validateImageUrl,
 } from '../../utils/galleryHelpers';
-import type { GalleryCategoryRecord, GalleryMediaType } from '../../types/gallery';
+import type { GalleryCategoryRecord, GalleryMediaType, GalleryItemRecord, GalleryItemSeo } from '../../types/gallery';
 
 export function AdminGalleryFormPage() {
   const { id } = useParams<{ id?: string }>();
@@ -43,6 +45,25 @@ export function AdminGalleryFormPage() {
   const [isActive, setIsActive] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
   const [displayOrder, setDisplayOrder] = useState(0);
+
+  // SEO fields
+  const [seo, setSeo] = useState<GalleryItemSeo>({
+    metaTitle: '',
+    metaDescription: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    schemaType: 'ImageObject',
+    noIndex: false,
+    noFollow: false,
+  });
+  const [showSeo, setShowSeo] = useState(false);
 
   useEffect(() => {
     if (!galleryApi.isEnabled()) {
@@ -69,18 +90,7 @@ export function AdminGalleryFormPage() {
 
         if (isEditing && id) {
           const itemRes = results[1] as {
-            data?: {
-              mediaType: GalleryMediaType;
-              title: string;
-              url: string;
-              description: string;
-              altText: string;
-              thumbnailUrl: string;
-              category?: { id: string };
-              isActive: boolean;
-              isFeatured: boolean;
-              displayOrder: number;
-            };
+            data?: GalleryItemRecord;
           };
           const item = itemRes.data;
           if (!item) {
@@ -97,6 +107,24 @@ export function AdminGalleryFormPage() {
           setIsActive(Boolean(item.isActive));
           setIsFeatured(Boolean(item.isFeatured));
           setDisplayOrder(item.displayOrder ?? 0);
+          if (item.seo) {
+            setSeo({
+              metaTitle: item.seo.metaTitle || '',
+              metaDescription: item.seo.metaDescription || '',
+              focusKeyword: item.seo.focusKeyword || '',
+              secondaryKeywords: item.seo.secondaryKeywords || [],
+              canonicalUrl: item.seo.canonicalUrl || '',
+              ogTitle: item.seo.ogTitle || '',
+              ogDescription: item.seo.ogDescription || '',
+              ogImageUrl: item.seo.ogImageUrl || '',
+              twitterTitle: item.seo.twitterTitle || '',
+              twitterDescription: item.seo.twitterDescription || '',
+              twitterImageUrl: item.seo.twitterImageUrl || '',
+              schemaType: item.seo.schemaType || 'ImageObject',
+              noIndex: item.seo.noIndex || false,
+              noFollow: item.seo.noFollow || false,
+            });
+          }
         } else {
           const firstActive = cats.find((c) => c.isActive);
           if (firstActive) setCategory(firstActive.id);
@@ -194,6 +222,22 @@ export function AdminGalleryFormPage() {
       isActive,
       isFeatured,
       displayOrder: Math.max(0, Number(displayOrder) || 0),
+      seo: {
+        metaTitle: seo.metaTitle?.trim() || undefined,
+        metaDescription: seo.metaDescription?.trim() || undefined,
+        focusKeyword: seo.focusKeyword?.trim() || undefined,
+        secondaryKeywords: seo.secondaryKeywords?.filter(k => k.trim()) || [],
+        canonicalUrl: seo.canonicalUrl?.trim() || undefined,
+        ogTitle: seo.ogTitle?.trim() || undefined,
+        ogDescription: seo.ogDescription?.trim() || undefined,
+        ogImageUrl: seo.ogImageUrl?.trim() || undefined,
+        twitterTitle: seo.twitterTitle?.trim() || undefined,
+        twitterDescription: seo.twitterDescription?.trim() || undefined,
+        twitterImageUrl: seo.twitterImageUrl?.trim() || undefined,
+        schemaType: seo.schemaType || 'ImageObject',
+        noIndex: seo.noIndex || false,
+        noFollow: seo.noFollow || false,
+      },
     };
 
     setSaving(true);
@@ -547,6 +591,227 @@ export function AdminGalleryFormPage() {
                   </span>
                 </label>
               </div>
+
+              {/* SEO Section */}
+              <section className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-semibold text-[#701F27] flex items-center gap-2">
+                    <Settings className="w-4 h-4 text-[#E87516]" />
+                    Advanced SEO Settings
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowSeo(!showSeo)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-xs font-semibold text-[#35251D] hover:bg-[#F5EDE3] transition-all"
+                    aria-expanded={showSeo}
+                  >
+                    {showSeo ? (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                        Hide SEO
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+                        Show SEO
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {showSeo && (
+                  <div className="space-y-4 pt-2 border-t border-[#E5DDD0] animate-slide-down">
+                    {/* Basic SEO */}
+                    <div className="space-y-4 p-4 rounded-xl bg-[#FAF7F2]/50 border border-[#E5DDD0]/50">
+                      <h3 className="font-display text-sm font-semibold text-[#701F27]">Basic SEO</h3>
+                      <div>
+                        <label htmlFor="seo-meta-title" className={labelCls}>Meta Title</label>
+                        <input
+                          id="seo-meta-title"
+                          type="text"
+                          maxLength={60}
+                          value={seo.metaTitle || ''}
+                          onChange={(e) => setSeo({ ...seo, metaTitle: e.target.value })}
+                          placeholder="Custom title for search results (max 60 chars)"
+                          className={inputCls}
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Leave empty to use gallery item title.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-meta-desc" className={labelCls}>Meta Description</label>
+                        <textarea
+                          id="seo-meta-desc"
+                          rows={2}
+                          maxLength={160}
+                          value={seo.metaDescription || ''}
+                          onChange={(e) => setSeo({ ...seo, metaDescription: e.target.value })}
+                          placeholder="Custom description for search results (max 160 chars)"
+                          className={inputCls}
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Leave empty to use gallery item description.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-focus-kw" className={labelCls}>Focus Keyword</label>
+                        <input
+                          id="seo-focus-kw"
+                          type="text"
+                          maxLength={100}
+                          value={seo.focusKeyword || ''}
+                          onChange={(e) => setSeo({ ...seo, focusKeyword: e.target.value })}
+                          placeholder="Primary keyword to optimize for (e.g., 'Mahakaleshwar temple Ujjain')"
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-secondary-kw" className={labelCls}>Secondary Keywords (comma-separated)</label>
+                        <input
+                          id="seo-secondary-kw"
+                          type="text"
+                          value={seo.secondaryKeywords?.join(', ') || ''}
+                          onChange={(e) => setSeo({ ...seo, secondaryKeywords: e.target.value.split(',').map(k => k.trim()).filter(Boolean) })}
+                          placeholder="Related keywords separated by commas"
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-canonical" className={labelCls}>Canonical URL</label>
+                        <input
+                          id="seo-canonical"
+                          type="url"
+                          value={seo.canonicalUrl || ''}
+                          onChange={(e) => setSeo({ ...seo, canonicalUrl: e.target.value })}
+                          placeholder="https://ujjayini-pooja.sosapient.in/gallery/..."
+                          className={`${inputCls} font-mono text-xs`}
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Use if this content exists elsewhere. Leave empty for auto-generated.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-schema-type" className={labelCls}>Schema Type</label>
+                        <select
+                          id="seo-schema-type"
+                          value={seo.schemaType || (isImage ? 'ImageObject' : 'VideoObject')}
+                          onChange={(e) => setSeo({ ...seo, schemaType: e.target.value })}
+                          className={inputCls}
+                        >
+                          <option value="ImageObject">ImageObject</option>
+                          <option value="VideoObject">VideoObject</option>
+                          <option value="CreativeWork">CreativeWork</option>
+                        </select>
+                        <p className="text-[11px] text-[#665045] mt-1">Structured data type for search engines.</p>
+                      </div>
+                    </div>
+
+                    {/* Open Graph & Twitter */}
+                    <div className="space-y-4 p-4 rounded-xl bg-[#FAF7F2]/50 border border-[#E5DDD0]/50">
+                      <h3 className="font-display text-sm font-semibold text-[#701F27]">Open Graph &amp; Twitter Cards</h3>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label htmlFor="seo-og-title" className={labelCls}>OG Title</label>
+                          <input
+                            id="seo-og-title"
+                            type="text"
+                            maxLength={95}
+                            value={seo.ogTitle || ''}
+                            onChange={(e) => setSeo({ ...seo, ogTitle: e.target.value })}
+                            placeholder="Title for Facebook/LinkedIn sharing"
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-title" className={labelCls}>Twitter Title</label>
+                          <input
+                            id="seo-twitter-title"
+                            type="text"
+                            maxLength={70}
+                            value={seo.twitterTitle || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterTitle: e.target.value })}
+                            placeholder="Title for Twitter/X sharing"
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-og-desc" className={labelCls}>OG Description</label>
+                          <textarea
+                            id="seo-og-desc"
+                            rows={2}
+                            maxLength={200}
+                            value={seo.ogDescription || ''}
+                            onChange={(e) => setSeo({ ...seo, ogDescription: e.target.value })}
+                            placeholder="Description for Facebook/LinkedIn sharing"
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-desc" className={labelCls}>Twitter Description</label>
+                          <textarea
+                            id="seo-twitter-desc"
+                            rows={2}
+                            maxLength={200}
+                            value={seo.twitterDescription || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterDescription: e.target.value })}
+                            placeholder="Description for Twitter/X sharing"
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-og-image" className={labelCls}>OG Image URL</label>
+                          <input
+                            id="seo-og-image"
+                            type="url"
+                            value={seo.ogImageUrl || ''}
+                            onChange={(e) => setSeo({ ...seo, ogImageUrl: e.target.value })}
+                            placeholder="https://.../og-image.jpg (1200x630 recommended)"
+                            className={`${inputCls} font-mono text-xs`}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-image" className={labelCls}>Twitter Image URL</label>
+                          <input
+                            id="seo-twitter-image"
+                            type="url"
+                            value={seo.twitterImageUrl || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterImageUrl: e.target.value })}
+                            placeholder="https://.../twitter-image.jpg (1200x675 recommended)"
+                            className={`${inputCls} font-mono text-xs`}
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-[#665045]">Leave empty to use the gallery item's media URL as the social image.</p>
+                    </div>
+
+                    {/* Keywords & Robots */}
+                    <div className="space-y-4 p-4 rounded-xl bg-[#FAF7F2]/50 border border-[#E5DDD0]/50">
+                      <h3 className="font-display text-sm font-semibold text-[#701F27]">Keywords &amp; Robots</h3>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5DDD0] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={seo.noIndex || false}
+                            onChange={(e) => setSeo({ ...seo, noIndex: e.target.checked })}
+                            className="mt-0.5 accent-[#E87516]"
+                          />
+                          <span className="text-xs">
+                            <strong className="text-[#35251D] block">No Index</strong>
+                            <span className="text-[#665045]">Prevent search engines from indexing this page.</span>
+                          </span>
+                        </label>
+                        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#E5DDD0] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={seo.noFollow || false}
+                            onChange={(e) => setSeo({ ...seo, noFollow: e.target.checked })}
+                            className="mt-0.5 accent-[#E87516]"
+                          />
+                          <span className="text-xs">
+                            <strong className="text-[#35251D] block">No Follow</strong>
+                            <span className="text-[#665045]">Tell search engines not to follow links on this page.</span>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
             </section>
           </div>
 

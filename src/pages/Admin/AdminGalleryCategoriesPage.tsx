@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   FolderKanban,
+  Hash,
   Loader2,
   Pencil,
   Plus,
@@ -11,6 +12,8 @@ import {
   Save,
   Trash2,
   X,
+  FileText,
+  Globe,
 } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
 import { useAppContext } from '../../context/AppContext';
@@ -21,7 +24,7 @@ import {
   generateGallerySlug,
   isValidGallerySlug,
 } from '../../utils/galleryHelpers';
-import type { GalleryCategoryRecord } from '../../types/gallery';
+import type { GalleryCategoryRecord, GalleryCategorySeo } from '../../types/gallery';
 
 export function AdminGalleryCategoriesPage() {
   const { showToast } = useAppContext();
@@ -40,6 +43,25 @@ export function AdminGalleryCategoriesPage() {
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // SEO Fields
+  const [seo, setSeo] = useState<GalleryCategorySeo>({
+    metaTitle: '',
+    metaDescription: '',
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    schemaType: 'CollectionPage',
+    noIndex: false,
+    noFollow: false,
+  });
+  const [showSeo, setShowSeo] = useState(false);
 
   // Safe Delete + Reassign Modal
   const [deleteTarget, setDeleteTarget] = useState<GalleryCategoryRecord | null>(null);
@@ -78,6 +100,23 @@ export function AdminGalleryCategoriesPage() {
     setDisplayOrder(0);
     setIsActive(true);
     setFormError(null);
+    setSeo({
+      metaTitle: '',
+      metaDescription: '',
+      canonicalUrl: '',
+      ogTitle: '',
+      ogDescription: '',
+      ogImageUrl: '',
+      twitterTitle: '',
+      twitterDescription: '',
+      twitterImageUrl: '',
+      focusKeyword: '',
+      secondaryKeywords: [],
+      schemaType: 'CollectionPage',
+      noIndex: false,
+      noFollow: false,
+    });
+    setShowSeo(false);
   };
 
   const startEdit = (cat: GalleryCategoryRecord) => {
@@ -89,6 +128,41 @@ export function AdminGalleryCategoriesPage() {
     setDisplayOrder(cat.displayOrder ?? 0);
     setIsActive(Boolean(cat.isActive));
     setFormError(null);
+    if (cat.seo) {
+      setSeo({
+        metaTitle: cat.seo.metaTitle || '',
+        metaDescription: cat.seo.metaDescription || '',
+        canonicalUrl: cat.seo.canonicalUrl || '',
+        ogTitle: cat.seo.ogTitle || '',
+        ogDescription: cat.seo.ogDescription || '',
+        ogImageUrl: cat.seo.ogImageUrl || '',
+        twitterTitle: cat.seo.twitterTitle || '',
+        twitterDescription: cat.seo.twitterDescription || '',
+        twitterImageUrl: cat.seo.twitterImageUrl || '',
+        focusKeyword: cat.seo.focusKeyword || '',
+        secondaryKeywords: cat.seo.secondaryKeywords || [],
+        schemaType: cat.seo.schemaType || 'CollectionPage',
+        noIndex: cat.seo.noIndex || false,
+        noFollow: cat.seo.noFollow || false,
+      });
+    } else {
+      setSeo({
+        metaTitle: '',
+        metaDescription: '',
+        canonicalUrl: '',
+        ogTitle: '',
+        ogDescription: '',
+        ogImageUrl: '',
+        twitterTitle: '',
+        twitterDescription: '',
+        twitterImageUrl: '',
+        focusKeyword: '',
+        secondaryKeywords: [],
+        schemaType: 'CollectionPage',
+        noIndex: false,
+        noFollow: false,
+      });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -118,6 +192,22 @@ export function AdminGalleryCategoriesPage() {
       description: description.trim(),
       isActive,
       displayOrder: Math.max(0, Number(displayOrder) || 0),
+      seo: {
+        metaTitle: seo.metaTitle?.trim() || '',
+        metaDescription: seo.metaDescription?.trim() || '',
+        canonicalUrl: seo.canonicalUrl?.trim() || '',
+        ogTitle: seo.ogTitle?.trim() || '',
+        ogDescription: seo.ogDescription?.trim() || '',
+        ogImageUrl: seo.ogImageUrl?.trim() || '',
+        twitterTitle: seo.twitterTitle?.trim() || '',
+        twitterDescription: seo.twitterDescription?.trim() || '',
+        twitterImageUrl: seo.twitterImageUrl?.trim() || '',
+        focusKeyword: seo.focusKeyword?.trim() || '',
+        secondaryKeywords: seo.secondaryKeywords?.filter(k => k.trim()) || [],
+        schemaType: seo.schemaType || 'CollectionPage',
+        noIndex: seo.noIndex || false,
+        noFollow: seo.noFollow || false,
+      },
     };
 
     setSaving(true);
@@ -337,6 +427,190 @@ export function AdminGalleryCategoriesPage() {
               />
               Active (visible in public gallery filter pills)
             </label>
+
+            <details className="group">
+              <summary className="flex items-center gap-2 text-xs font-medium text-[#701F27] cursor-pointer">
+                <FileText className="w-3.5 h-3.5" /> Advanced SEO Settings
+              </summary>
+              <div className="mt-4 space-y-3 pt-3 border-t border-[#E5DDD0]">
+                <div>
+                  <label htmlFor="gcat-meta-title" className={labelCls}>Meta Title</label>
+                  <input
+                    id="gcat-meta-title"
+                    type="text"
+                    maxLength={160}
+                    value={seo.metaTitle}
+                    onChange={(e) => setSeo({ ...seo, metaTitle: e.target.value })}
+                    placeholder="Default: Category Name | Ujjain Puja"
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gcat-meta-desc" className={labelCls}>Meta Description</label>
+                  <textarea
+                    id="gcat-meta-desc"
+                    rows={2}
+                    maxLength={320}
+                    value={seo.metaDescription}
+                    onChange={(e) => setSeo({ ...seo, metaDescription: e.target.value })}
+                    placeholder="Short description for search results..."
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gcat-canonical" className={labelCls}>Canonical URL</label>
+                  <input
+                    id="gcat-canonical"
+                    type="url"
+                    value={seo.canonicalUrl}
+                    onChange={(e) => setSeo({ ...seo, canonicalUrl: e.target.value })}
+                    placeholder="https://ujjayini-pooja.sosapient.in/puja-categories/slug"
+                    className={`${inputCls} font-mono text-xs`}
+                  />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="gcat-focus" className={labelCls}>Focus Keyword</label>
+                    <input
+                      id="gcat-focus"
+                      type="text"
+                      maxLength={120}
+                      value={seo.focusKeyword}
+                      onChange={(e) => setSeo({ ...seo, focusKeyword: e.target.value })}
+                      placeholder="e.g., temple gallery Ujjain"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="gcat-schema" className={labelCls}>Schema Type</label>
+                    <select
+                      id="gcat-schema"
+                      value={seo.schemaType}
+                      onChange={(e) => setSeo({ ...seo, schemaType: e.target.value })}
+                      className={inputCls}
+                    >
+                      <option value="CollectionPage">CollectionPage</option>
+                      <option value="WebPage">WebPage</option>
+                      <option value="ImageGallery">ImageGallery</option>
+                    </select>
+                  </div>
+                </div>
+                <details className="group">
+                  <summary className="flex items-center gap-2 text-xs font-medium text-[#665045] cursor-pointer">
+                    <Globe className="w-3.5 h-3.5" /> Open Graph &amp; Twitter
+                  </summary>
+                  <div className="mt-3 space-y-3 pt-3 border-t border-[#E5DDD0]">
+                    <div>
+                      <label htmlFor="gcat-og-title" className={labelCls}>OG Title</label>
+                      <input
+                        id="gcat-og-title"
+                        type="text"
+                        maxLength={160}
+                        value={seo.ogTitle}
+                        onChange={(e) => setSeo({ ...seo, ogTitle: e.target.value })}
+                        placeholder="Same as Meta Title"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="gcat-og-desc" className={labelCls}>OG Description</label>
+                      <textarea
+                        id="gcat-og-desc"
+                        rows={2}
+                        maxLength={320}
+                        value={seo.ogDescription}
+                        onChange={(e) => setSeo({ ...seo, ogDescription: e.target.value })}
+                        placeholder="Same as Meta Description"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="gcat-og-image" className={labelCls}>OG Image URL</label>
+                      <input
+                        id="gcat-og-image"
+                        type="url"
+                        value={seo.ogImageUrl}
+                        onChange={(e) => setSeo({ ...seo, ogImageUrl: e.target.value })}
+                        placeholder="Featured image for social shares"
+                        className={`${inputCls} font-mono text-xs`}
+                      />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="gcat-tw-title" className={labelCls}>Twitter Title</label>
+                        <input
+                          id="gcat-tw-title"
+                          type="text"
+                          maxLength={160}
+                          value={seo.twitterTitle}
+                          onChange={(e) => setSeo({ ...seo, twitterTitle: e.target.value })}
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="gcat-tw-desc" className={labelCls}>Twitter Description</label>
+                        <input
+                          id="gcat-tw-desc"
+                          type="text"
+                          maxLength={320}
+                          value={seo.twitterDescription}
+                          onChange={(e) => setSeo({ ...seo, twitterDescription: e.target.value })}
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="gcat-tw-image" className={labelCls}>Twitter Image URL</label>
+                      <input
+                        id="gcat-tw-image"
+                        type="url"
+                        value={seo.twitterImageUrl}
+                        onChange={(e) => setSeo({ ...seo, twitterImageUrl: e.target.value })}
+                        className={`${inputCls} font-mono text-xs`}
+                      />
+                    </div>
+                  </div>
+                </details>
+                <details className="group">
+                  <summary className="flex items-center gap-2 text-xs font-medium text-[#665045] cursor-pointer">
+                    <Hash className="w-3.5 h-3.5" /> Keywords &amp; Robots
+                  </summary>
+                  <div className="mt-3 space-y-3 pt-3 border-t border-[#E5DDD0]">
+                    <div>
+                      <label htmlFor="gcat-sec-keywords" className={labelCls}>Secondary Keywords (comma-separated)</label>
+                      <input
+                        id="gcat-sec-keywords"
+                        type="text"
+                        value={seo.secondaryKeywords?.join(', ') || ''}
+                        onChange={(e) => setSeo({ ...seo, secondaryKeywords: e.target.value.split(',').map(k => k.trim()).filter(Boolean) })}
+                        placeholder="ujjain temple photos, sacred ghats, rituals"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-6 text-xs">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={seo.noIndex}
+                          onChange={(e) => setSeo({ ...seo, noIndex: e.target.checked })}
+                          className="accent-[#701F27]"
+                        />
+                        noindex
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={seo.noFollow}
+                          onChange={(e) => setSeo({ ...seo, noFollow: e.target.checked })}
+                          className="accent-[#701F27]"
+                        />
+                        nofollow
+                      </label>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </details>
 
             <button
               type="submit"

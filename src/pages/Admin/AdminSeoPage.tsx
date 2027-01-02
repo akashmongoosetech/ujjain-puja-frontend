@@ -3,10 +3,12 @@ import {
   Activity,
   AlertCircle,
   ArrowRightLeft,
+  Bot,
   CheckCircle2,
   ExternalLink,
   FileSearch,
   Globe,
+  Hash,
   ListChecks,
   Loader2,
   RefreshCw,
@@ -46,7 +48,9 @@ type SeoTab =
   | 'providers'
   | 'pages'
   | 'redirects'
-  | 'keywords';
+  | 'keywords'
+  | 'keyword-strategy'
+  | 'ai-generate';
 
 const SCHEMA_TYPE_OPTIONS: SeoSchemaType[] = [
   'WebPage',
@@ -150,6 +154,58 @@ export function AdminSeoPage() {
     targetPath: '/pujas/',
   });
 
+  // AI SEO Generation State
+  const [aiTab, setAiTab] = useState<'puja' | 'blog' | 'category' | 'static' | 'homepage'>('puja');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<any>(null);
+  const [aiError, setAiError] = useState('');
+
+  // Puja AI Form State
+  const [aiPujaForm, setAiPujaForm] = useState({
+    name: '',
+    slug: '',
+    category: '',
+    shortDescription: '',
+    significance: '',
+    location: 'Ujjain Temple Pavilion',
+  });
+
+  // Blog AI Form State
+  const [aiBlogForm, setAiBlogForm] = useState({
+    title: '',
+    slug: '',
+    excerpt: '',
+    content: '',
+    category: 'Vedic Knowledge',
+    tags: '',
+    author: 'Ujjain Puja Editorial',
+  });
+
+  // Category AI Form State
+  const [aiCategoryForm, setAiCategoryForm] = useState({
+    name: '',
+    slug: '',
+    description: '',
+  });
+
+  // Static Page AI Form State
+  const [aiStaticForm, setAiStaticForm] = useState({
+    path: '/',
+    label: 'Home',
+    existingContent: '',
+  });
+
+  // Homepage AI Form State
+  const [aiHomepageForm, setAiHomepageForm] = useState({
+    featuredPujas: '',
+    categories: '',
+    services: '',
+  });
+
+  // Keyword Strategy State
+  const [keywordClusters, setKeywordClusters] = useState<any>(null);
+  const [relevantKeywordsResult, setRelevantKeywordsResult] = useState<string>('');
+
   const mergePageOverrides = (incoming: PageSeoOverride[] = []): PageSeoOverride[] => {
     const map = new Map(incoming.map((item) => [item.path, item]));
     const base = DEFAULT_STATIC_PAGE_OVERRIDES.map((def) => {
@@ -201,6 +257,56 @@ export function AdminSeoPage() {
     void loadAll();
   }, [loadAll]);
 
+  // Load keyword clusters on mount
+  useEffect(() => {
+    if (!backendEnabled) return;
+    seoApi.getKeywordClusters()
+      .then(res => {
+        if (res.data) setKeywordClusters(res.data);
+      })
+      .catch(err => console.warn('Failed to load keyword clusters:', err));
+  }, [backendEnabled]);
+
+  const handleGenerateAiSeo = async () => {
+    setAiLoading(true);
+    setAiError('');
+    setAiResult(null);
+    try {
+      let res: any;
+      if (aiTab === 'puja') {
+        res = await seoApi.generatePujaSeo(aiPujaForm);
+      } else if (aiTab === 'blog') {
+        res = await seoApi.generateBlogSeo({
+          ...aiBlogForm,
+          tags: aiBlogForm.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        });
+      } else if (aiTab === 'category') {
+        res = await seoApi.generateCategorySeo(aiCategoryForm);
+      } else if (aiTab === 'static') {
+        res = await seoApi.generateStaticPageSeo(aiStaticForm);
+      } else if (aiTab === 'homepage') {
+        res = await seoApi.generateHomepageSeo({
+          featuredPujas: aiHomepageForm.featuredPujas.split(',').map((p) => ({ name: p.trim() })).filter((p) => p.name),
+          categories: aiHomepageForm.categories.split(',').map((c) => ({ name: c.trim() })).filter((c) => c.name),
+          services: aiHomepageForm.services.split(',').map((s) => s.trim()).filter(Boolean),
+        });
+      }
+      if (res.data) {
+        setAiResult(res.data);
+        showToast({ type: 'success', title: 'AI SEO Generated', description: 'Review the generated metadata below.' });
+      }
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Failed to generate SEO. Please try again.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const copyToClipboard = (data: any) => {
+    navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+    showToast({ type: 'success', title: 'Copied', description: 'SEO JSON copied to clipboard.' });
+  };
+
   const handleSyncAllUrls = async () => {
     if (!backendEnabled) return;
     setSyncing(true);
@@ -240,6 +346,138 @@ export function AdminSeoPage() {
       setSyncing(false);
     }
   };
+
+  // Keyword Strategy Handlers
+  const handleAnalyzeKeywordDensity = async () => {
+    const content = document.getElementById('kw-content') as HTMLTextAreaElement;
+    const keywords = (document.getElementById('kw-keywords') as HTMLInputElement)?.value || '';
+    if (!content?.value.trim()) {
+      showToast({ type: 'error', title: 'Missing Content', description: 'Please enter content to analyze.' });
+      return;
+    }
+    setSyncing(true);
+    try {
+      const res = await seoApi.analyzeKeywordDensity({
+        entityType: 'page',
+        entityData: {
+          content: content.value,
+          seo: {
+            focusKeyword: '',
+            secondaryKeywords: keywords.split(',').map(k => k.trim()).filter(Boolean),
+          },
+        },
+      });
+      if (res.data) {
+        showToast({ type: 'success', title: 'Analysis Complete', description: 'Keyword density analysis completed.' });
+        console.log('Density Analysis:', res.data);
+      }
+    } catch (err) {
+      showToast({ type: 'error', title: 'Analysis Failed', description: err instanceof Error ? err.message : 'Unable to analyze keyword density.' });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleGetKeywordSuggestions = async () => {
+    const content = (document.getElementById('kw-suggestions-content') as HTMLTextAreaElement)?.value || '';
+    const contentType = (document.getElementById('kw-suggestions-type') as HTMLSelectElement)?.value || 'page';
+    const existingKeywords = (document.getElementById('kw-existing-keywords') as HTMLInputElement)?.value || '';
+    if (!content.trim()) {
+      showToast({ type: 'error', title: 'Missing Content', description: 'Please enter content context.' });
+      return;
+    }
+    setSyncing(true);
+    try {
+      const res = await seoApi.getKeywordSuggestions({
+        entityType: contentType,
+        entityData: { content },
+        existingKeywords: existingKeywords.split(',').map(k => k.trim()).filter(Boolean),
+      });
+      if (res.data) {
+        showToast({ type: 'success', title: 'Suggestions Ready', description: 'AI keyword suggestions generated.' });
+        console.log('Keyword Suggestions:', res.data);
+      }
+    } catch (err) {
+      showToast({ type: 'error', title: 'Failed', description: err instanceof Error ? err.message : 'Unable to get keyword suggestions.' });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleValidateKeywordStrategy = async () => {
+    const focusKeyword = (document.getElementById('kw-focus') as HTMLInputElement)?.value || '';
+    const secondaryKeywords = (document.getElementById('kw-secondary') as HTMLInputElement)?.value || '';
+    const contentType = (document.getElementById('kw-validation-type') as HTMLSelectElement)?.value || 'page';
+    const content = (document.getElementById('kw-validation-content') as HTMLTextAreaElement)?.value || '';
+    setSyncing(true);
+    try {
+      const res = await seoApi.validateKeywordStrategy({
+        entityType: contentType,
+        entityData: {
+          content,
+          seo: {
+            focusKeyword,
+            secondaryKeywords: secondaryKeywords.split(',').map(k => k.trim()).filter(Boolean),
+          },
+        },
+      });
+      if (res.data) {
+        showToast({ type: 'success', title: 'Validation Complete', description: 'Keyword strategy validation completed.' });
+        console.log('Validation Result:', res.data);
+      }
+    } catch (err) {
+      showToast({ type: 'error', title: 'Validation Failed', description: err instanceof Error ? err.message : 'Unable to validate keyword strategy.' });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleGetRelevantKeywords = async () => {
+    const contentType = (document.getElementById('relevant-content-type') as HTMLSelectElement)?.value || 'puja';
+    const customKeywords = (document.getElementById('relevant-custom-keywords') as HTMLInputElement)?.value || '';
+    setSyncing(true);
+    try {
+      const res = await seoApi.getRelevantKeywords({
+        contentType,
+        customKeywords: customKeywords.split(',').map(k => k.trim()).filter(Boolean),
+      });
+      if (res.data) {
+        setRelevantKeywordsResult(res.data.keywords.join(', '));
+        showToast({ type: 'success', title: 'Keywords Retrieved', description: `Found ${res.data.keywords.length} relevant keywords.` });
+      }
+    } catch (err) {
+      showToast({ type: 'error', title: 'Failed', description: err instanceof Error ? err.message : 'Unable to get relevant keywords.' });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  // Render keyword clusters dynamically
+  useEffect(() => {
+    const container = document.getElementById('keyword-clusters-container');
+    if (!container || !keywordClusters) return;
+
+    const clustersHtml = Object.entries(keywordClusters as Record<string, string[]>).map(([name, keywords]) => `
+      <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0]">
+        <h4 className="font-semibold text-[#35251D] mb-2 capitalize">${name.replace('_', ' ')}</h4>
+        <div className="flex flex-wrap gap-1.5">
+          ${(keywords as string[]).slice(0, 12).map(kw => `<span className="px-2 py-1 text-[10px] rounded bg-white border border-[#E5DDD0] text-[#665045]">${kw}</span>`).join('')}
+        </div>
+        ${keywords.length > 12 ? `<p className="text-[10px] text-[#8B7567] mt-1">+${keywords.length - 12} more</p>` : ''}
+      </div>
+    `).join('');
+
+    container.innerHTML = clustersHtml;
+  }, [keywordClusters]);
+
+  // Update relevant keywords result display
+  useEffect(() => {
+    const resultEl = document.getElementById('relevant-keywords-result');
+    if (!resultEl) return;
+    if (relevantKeywordsResult) {
+      resultEl.innerHTML = `<strong className="text-[#35251D]">Keywords:</strong> ${relevantKeywordsResult}`;
+    }
+  }, [relevantKeywordsResult]);
 
   const handleRefreshAeoGeo = async () => {
     if (!backendEnabled) return;
@@ -423,6 +661,8 @@ export function AdminSeoPage() {
               { id: 'pages', label: 'Page Overrides', icon: FileSearch },
               { id: 'redirects', label: 'Slug Redirects', icon: ArrowRightLeft },
               { id: 'keywords', label: 'Keyword Map', icon: CheckCircle2 },
+              { id: 'keyword-strategy', label: 'Keyword Strategy', icon: Hash },
+              { id: 'ai-generate', label: 'AI Generate SEO', icon: Bot },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -509,6 +749,7 @@ export function AdminSeoPage() {
                       {[
                         { label: 'robots.txt', href: '/robots.txt' },
                         { label: 'sitemap.xml', href: '/sitemap.xml' },
+                        { label: 'image-sitemap.xml', href: '/image-sitemap.xml' },
                         { label: 'llms.txt', href: '/llms.txt' },
                         { label: 'rss.xml', href: '/rss.xml' },
                       ].map((f) => (
@@ -910,6 +1151,801 @@ export function AdminSeoPage() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            )}
+
+            {/* Keyword Strategy */}
+            {tab === 'keyword-strategy' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-[#35251D]">Keyword Strategy &amp; Analysis</h2>
+                  <p className="text-xs text-[#665045] mt-1">
+                    Analyze keyword density, get AI-powered suggestions, validate strategy, and explore spiritual keyword clusters for Ujjain Puja content optimization.
+                  </p>
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-6">
+                  {/* Keyword Density Analysis */}
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+                    <h3 className="font-display text-base font-semibold text-[#35251D] flex items-center gap-2">
+                      <Hash className="w-4 h-4 text-[#E87516]" />
+                      Keyword Density Analysis
+                    </h3>
+                    <p className="text-xs text-[#665045]">Analyze keyword usage in existing content to prevent stuffing and optimize density.</p>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Content to Analyze</label>
+                        <textarea
+                          id="kw-content"
+                          rows={4}
+                          placeholder="Paste content here to analyze keyword density..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Target Keywords (comma-separated)</label>
+                        <input
+                          id="kw-keywords"
+                          type="text"
+                          placeholder="mahakaleshwar, rudrabhishek, dosh nivaran, ujjain temple"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAnalyzeKeywordDensity}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E87516] text-white text-sm font-semibold hover:bg-[#C8600D] transition-colors cursor-pointer"
+                      >
+                        Analyze Density
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Keyword Suggestions */}
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+                    <h3 className="font-display text-base font-semibold text-[#35251D] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#E87516]" />
+                      AI Keyword Suggestions
+                    </h3>
+                    <p className="text-xs text-[#665045]">Get AI-powered focus keyword and secondary keyword recommendations.</p>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Content Context</label>
+                        <textarea
+                          id="kw-suggestions-content"
+                          rows={3}
+                          placeholder="Describe your content or paste existing text..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-[#35251D] mb-1">Content Type</label>
+                          <select id="kw-suggestions-type" className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm">
+                            <option value="puja">Puja Service</option>
+                            <option value="blog">Blog Post</option>
+                            <option value="category">Category</option>
+                            <option value="testimonial">Testimonial</option>
+                            <option value="gallery">Gallery</option>
+                            <option value="kundli">Kundli</option>
+                            <option value="taxi">Taxi/Cab</option>
+                            <option value="page">General Page</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-[#35251D] mb-1">Existing Keywords (comma-separated)</label>
+                          <input
+                            id="kw-existing-keywords"
+                            type="text"
+                            placeholder="ujjain, mahakaleshwar, bhasma aarti"
+                            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleGetKeywordSuggestions}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E87516] text-white text-sm font-semibold hover:bg-[#C8600D] transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Get Suggestions
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Strategy Validation */}
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 lg:col-span-2">
+                    <h3 className="font-display text-base font-semibold text-[#35251D] flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#E87516]" />
+                      Keyword Strategy Validation
+                    </h3>
+                    <p className="text-xs text-[#665045]">Validate your keyword strategy against best practices and content analysis.</p>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Focus Keyword</label>
+                        <input
+                          id="kw-focus"
+                          type="text"
+                          placeholder="mahakaleshwar rudrabhishek"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Secondary Keywords (comma-separated)</label>
+                        <input
+                          id="kw-secondary"
+                          type="text"
+                          placeholder="bhasma aarti, ujjain temple, shipra river"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Content Type</label>
+                        <select id="kw-validation-type" className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm">
+                          <option value="puja">Puja Service</option>
+                          <option value="blog">Blog Post</option>
+                          <option value="category">Category</option>
+                          <option value="testimonial">Testimonial</option>
+                          <option value="gallery">Gallery</option>
+                          <option value="kundli">Kundli</option>
+                          <option value="taxi">Taxi/Cab</option>
+                          <option value="page">General Page</option>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-xs font-medium text-[#35251D] mb-1">Main Content</label>
+                        <textarea
+                          id="kw-validation-content"
+                          rows={4}
+                          placeholder="Paste your full page content for density analysis..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleValidateKeywordStrategy}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#701F27] text-white text-sm font-semibold hover:bg-[#54151B] transition-colors cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Validate Strategy
+                    </button>
+                  </div>
+                </div>
+
+                {/* Keyword Clusters Reference */}
+                <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6">
+                  <h3 className="font-display text-base font-semibold text-[#35251D] flex items-center gap-2 mb-4">
+                    <Globe className="w-4 h-4 text-[#E87516]" />
+                    Spiritual Keyword Clusters Reference
+                  </h3>
+                  <p className="text-xs text-[#665045] mb-4">Pre-defined keyword clusters for Ujjain spiritual content optimization.</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4" id="keyword-clusters-container">
+                    {/* Clusters will be loaded dynamically */}
+                    <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0] text-center text-xs text-[#665045]">
+                      Loading clusters...
+                    </div>
+                  </div>
+                </div>
+
+                {/* Relevant Keywords by Content Type */}
+                <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6">
+                  <h3 className="font-display text-base font-semibold text-[#35251D] flex items-center gap-2 mb-4">
+                    <FileSearch className="w-4 h-4 text-[#E87516]" />
+                    Get Relevant Keywords for Content Type
+                  </h3>
+                  <div className="flex flex-wrap items-end gap-4">
+                    <div className="flex-1 min-w-[200px]">
+                      <label className="block text-xs font-medium text-[#35251D] mb-1">Content Type</label>
+                      <select id="relevant-content-type" className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm">
+                        <option value="puja">Puja Service</option>
+                        <option value="blog">Blog Post</option>
+                        <option value="category">Category</option>
+                        <option value="testimonial">Testimonial</option>
+                        <option value="gallery">Gallery</option>
+                        <option value="kundli">Kundli</option>
+                        <option value="taxi">Taxi/Cab</option>
+                        <option value="page">General Page</option>
+                      </select>
+                    </div>
+                    <div className="flex-1 min-w-[200px]">
+                      <label className="block text-xs font-medium text-[#35251D] mb-1">Custom Keywords (optional, comma-separated)</label>
+                      <input
+                        type="text"
+                        id="relevant-custom-keywords"
+                        placeholder="custom, terms, here"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGetRelevantKeywords}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#E87516] text-white text-sm font-semibold hover:bg-[#C8600D] transition-colors cursor-pointer shrink-0"
+                    >
+                      <FileSearch className="w-3.5 h-3.5" />
+                      Get Keywords
+                    </button>
+                  </div>
+                  <div id="relevant-keywords-result" className="mt-4 min-h-[60px] p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0] text-xs text-[#665045]">
+                    Results will appear here...
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* AI Generate SEO */}
+            {tab === 'ai-generate' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-[#35251D]">AI-Powered SEO Generation</h2>
+                  <p className="text-xs text-[#665045] mt-1">
+                    Generate optimized SEO metadata using AI for Puja services, Blog posts, Categories, Static pages, and Homepage.
+                    Requires GEMINI_API_KEY or OPENAI_API_KEY configured on backend.
+                  </p>
+                </div>
+
+                {/* AI Type Tabs */}
+                <div className="flex flex-wrap gap-2 border-b border-[#E5DDD0] pb-3">
+                  {[
+                    { id: 'puja' as const, label: 'Puja Service', icon: Sparkles },
+                    { id: 'blog' as const, label: 'Blog Post', icon: FileSearch },
+                    { id: 'category' as const, label: 'Category', icon: Globe },
+                    { id: 'static' as const, label: 'Static Page', icon: SearchCheck },
+                    { id: 'homepage' as const, label: 'Homepage', icon: Activity },
+                  ].map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setAiTab(id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        aiTab === id
+                          ? 'bg-[#E87516] text-white'
+                          : 'bg-white border border-[#E5DDD0] text-[#35251D] hover:border-[#E87516]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Puja AI Form */}
+                {aiTab === 'puja' && (
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="font-display text-base font-semibold text-[#35251D]">Generate SEO for Puja Service</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-puja-name" className="block text-xs font-medium text-[#35251D] mb-1">Puja Name *</label>
+                        <input
+                          id="ai-puja-name"
+                          value={aiPujaForm.name}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, name: e.target.value })}
+                          placeholder="e.g., Mangal Dosh Nivaran Puja"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-puja-slug" className="block text-xs font-medium text-[#35251D] mb-1">Slug *</label>
+                        <input
+                          id="ai-puja-slug"
+                          value={aiPujaForm.slug}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, slug: e.target.value })}
+                          placeholder="mangal-dosh-puja"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-puja-category" className="block text-xs font-medium text-[#35251D] mb-1">Category</label>
+                        <input
+                          id="ai-puja-category"
+                          value={aiPujaForm.category}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, category: e.target.value })}
+                          placeholder="Dosha Nivaran"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-puja-location" className="block text-xs font-medium text-[#35251D] mb-1">Location</label>
+                        <input
+                          id="ai-puja-location"
+                          value={aiPujaForm.location}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, location: e.target.value })}
+                          placeholder="Ujjain Temple Pavilion"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-puja-short" className="block text-xs font-medium text-[#35251D] mb-1">Short Description</label>
+                        <textarea
+                          id="ai-puja-short"
+                          rows={2}
+                          value={aiPujaForm.shortDescription}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, shortDescription: e.target.value })}
+                          placeholder="Brief description of the puja..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-puja-significance" className="block text-xs font-medium text-[#35251D] mb-1">Significance</label>
+                        <textarea
+                          id="ai-puja-significance"
+                          rows={3}
+                          value={aiPujaForm.significance}
+                          onChange={(e) => setAiPujaForm({ ...aiPujaForm, significance: e.target.value })}
+                          placeholder="Spiritual significance and benefits..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiSeo}
+                      disabled={aiLoading || !aiPujaForm.name.trim() || !aiPujaForm.slug.trim() || !backendEnabled}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4" />
+                          Generate SEO with AI
+                        </>
+                      )}
+                    </button>
+                    {aiError && (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                        {aiError}
+                      </div>
+                    )}
+                    {aiResult && aiTab === 'puja' && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+                        <h4 className="font-semibold text-emerald-900">Generated SEO Metadata</h4>
+                        <div className="space-y-2 text-xs">
+                          <div><strong>Meta Title:</strong> {aiResult.metaTitle}</div>
+                          <div><strong>Meta Description:</strong> {aiResult.metaDescription}</div>
+                          <div><strong>Focus Keyword:</strong> {aiResult.focusKeyword}</div>
+                          <div><strong>Secondary Keywords:</strong> {aiResult.secondaryKeywords?.join(', ')}</div>
+                          <div><strong>Canonical URL:</strong> {aiResult.canonicalUrl}</div>
+                          <div><strong>OG Title:</strong> {aiResult.ogTitle}</div>
+                          <div><strong>OG Description:</strong> {aiResult.ogDescription}</div>
+                          <div><strong>Twitter Title:</strong> {aiResult.twitterTitle}</div>
+                          <div><strong>Twitter Description:</strong> {aiResult.twitterDescription}</div>
+                          {aiResult.faqSchema && aiResult.faqSchema.length > 0 && (
+                            <div>
+                              <strong>FAQ Schema:</strong>
+                              <ul className="ml-4 mt-1 space-y-1">
+                                {aiResult.faqSchema.map((faq: any, i: number) => (
+                                  <li key={i} className="text-[11px]">Q: {faq.question} A: {faq.answer}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(aiResult)}
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Copy JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Blog AI Form */}
+                {aiTab === 'blog' && (
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="font-display text-base font-semibold text-[#35251D]">Generate SEO for Blog Post</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-blog-title" className="block text-xs font-medium text-[#35251D] mb-1">Blog Title *</label>
+                        <input
+                          id="ai-blog-title"
+                          value={aiBlogForm.title}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, title: e.target.value })}
+                          placeholder="e.g., Complete Guide to Mangal Dosh Puja in Ujjain"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-blog-slug" className="block text-xs font-medium text-[#35251D] mb-1">Slug *</label>
+                        <input
+                          id="ai-blog-slug"
+                          value={aiBlogForm.slug}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, slug: e.target.value })}
+                          placeholder="complete-guide-mangal-dosh-puja-ujjain"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-blog-category" className="block text-xs font-medium text-[#35251D] mb-1">Category</label>
+                        <input
+                          id="ai-blog-category"
+                          value={aiBlogForm.category}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, category: e.target.value })}
+                          placeholder="Vedic Knowledge"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-blog-author" className="block text-xs font-medium text-[#35251D] mb-1">Author</label>
+                        <input
+                          id="ai-blog-author"
+                          value={aiBlogForm.author}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, author: e.target.value })}
+                          placeholder="Ujjain Puja Editorial"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-blog-tags" className="block text-xs font-medium text-[#35251D] mb-1">Tags (comma-separated)</label>
+                        <input
+                          id="ai-blog-tags"
+                          value={aiBlogForm.tags}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, tags: e.target.value })}
+                          placeholder="Mangal Dosh, Ujjain Puja, Vedic Rituals"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-blog-excerpt" className="block text-xs font-medium text-[#35251D] mb-1">Excerpt</label>
+                        <textarea
+                          id="ai-blog-excerpt"
+                          rows={2}
+                          value={aiBlogForm.excerpt}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, excerpt: e.target.value })}
+                          placeholder="Brief summary for blog listing..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-blog-content" className="block text-xs font-medium text-[#35251D] mb-1">Content (optional - for better FAQ generation)</label>
+                        <textarea
+                          id="ai-blog-content"
+                          rows={5}
+                          value={aiBlogForm.content}
+                          onChange={(e) => setAiBlogForm({ ...aiBlogForm, content: e.target.value })}
+                          placeholder="Full article content..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm font-mono"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiSeo}
+                      disabled={aiLoading || !aiBlogForm.title.trim() || !aiBlogForm.slug.trim() || !backendEnabled}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4" />
+                          Generate SEO with AI
+                        </>
+                      )}
+                    </button>
+                    {aiError && (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                        {aiError}
+                      </div>
+                    )}
+                    {aiResult && aiTab === 'blog' && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+                        <h4 className="font-semibold text-emerald-900">Generated SEO Metadata</h4>
+                        <div className="space-y-2 text-xs">
+                          <div><strong>Meta Title:</strong> {aiResult.metaTitle}</div>
+                          <div><strong>Meta Description:</strong> {aiResult.metaDescription}</div>
+                          <div><strong>Focus Keyword:</strong> {aiResult.focusKeyword}</div>
+                          <div><strong>Secondary Keywords:</strong> {aiResult.secondaryKeywords?.join(', ')}</div>
+                          <div><strong>Canonical URL:</strong> {aiResult.canonicalUrl}</div>
+                          <div><strong>OG Title:</strong> {aiResult.ogTitle}</div>
+                          <div><strong>OG Description:</strong> {aiResult.ogDescription}</div>
+                          <div><strong>Twitter Title:</strong> {aiResult.twitterTitle}</div>
+                          <div><strong>Twitter Description:</strong> {aiResult.twitterDescription}</div>
+                          {aiResult.faqSchema && aiResult.faqSchema.length > 0 && (
+                            <div>
+                              <strong>FAQ Schema:</strong>
+                              <ul className="ml-4 mt-1 space-y-1">
+                                {aiResult.faqSchema.map((faq: any, i: number) => (
+                                  <li key={i} className="text-[11px]">Q: {faq.question} A: {faq.answer}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(aiResult)}
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Copy JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Category AI Form */}
+                {aiTab === 'category' && (
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="font-display text-base font-semibold text-[#35251D]">Generate SEO for Category</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="ai-cat-name" className="block text-xs font-medium text-[#35251D] mb-1">Category Name *</label>
+                        <input
+                          id="ai-cat-name"
+                          value={aiCategoryForm.name}
+                          onChange={(e) => setAiCategoryForm({ ...aiCategoryForm, name: e.target.value })}
+                          placeholder="e.g., Dosha Nivaran Pujas"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-cat-slug" className="block text-xs font-medium text-[#35251D] mb-1">Slug *</label>
+                        <input
+                          id="ai-cat-slug"
+                          value={aiCategoryForm.slug}
+                          onChange={(e) => setAiCategoryForm({ ...aiCategoryForm, slug: e.target.value })}
+                          placeholder="dosha-nivaran"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm font-mono"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-cat-desc" className="block text-xs font-medium text-[#35251D] mb-1">Description</label>
+                        <textarea
+                          id="ai-cat-desc"
+                          rows={3}
+                          value={aiCategoryForm.description}
+                          onChange={(e) => setAiCategoryForm({ ...aiCategoryForm, description: e.target.value })}
+                          placeholder="Description of pujas in this category..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiSeo}
+                      disabled={aiLoading || !aiCategoryForm.name.trim() || !aiCategoryForm.slug.trim() || !backendEnabled}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4" />
+                          Generate SEO with AI
+                        </>
+                      )}
+                    </button>
+                    {aiError && (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                        {aiError}
+                      </div>
+                    )}
+                    {aiResult && aiTab === 'category' && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+                        <h4 className="font-semibold text-emerald-900">Generated SEO Metadata</h4>
+                        <div className="space-y-2 text-xs">
+                          <div><strong>Meta Title:</strong> {aiResult.metaTitle}</div>
+                          <div><strong>Meta Description:</strong> {aiResult.metaDescription}</div>
+                          <div><strong>Focus Keyword:</strong> {aiResult.focusKeyword}</div>
+                          <div><strong>Secondary Keywords:</strong> {aiResult.secondaryKeywords?.join(', ')}</div>
+                          <div><strong>Canonical URL:</strong> {aiResult.canonicalUrl}</div>
+                          <div><strong>OG Title:</strong> {aiResult.ogTitle}</div>
+                          <div><strong>OG Description:</strong> {aiResult.ogDescription}</div>
+                          <div><strong>Twitter Title:</strong> {aiResult.twitterTitle}</div>
+                          <div><strong>Twitter Description:</strong> {aiResult.twitterDescription}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(aiResult)}
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Copy JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Static Page AI Form */}
+                {aiTab === 'static' && (
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="font-display text-base font-semibold text-[#35251D]">Generate SEO for Static Page</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="ai-static-path" className="block text-xs font-medium text-[#35251D] mb-1">Page Path *</label>
+                        <input
+                          id="ai-static-path"
+                          value={aiStaticForm.path}
+                          onChange={(e) => setAiStaticForm({ ...aiStaticForm, path: e.target.value })}
+                          placeholder="/about"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ai-static-label" className="block text-xs font-medium text-[#35251D] mb-1">Page Label *</label>
+                        <input
+                          id="ai-static-label"
+                          value={aiStaticForm.label}
+                          onChange={(e) => setAiStaticForm({ ...aiStaticForm, label: e.target.value })}
+                          placeholder="About Us"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-static-content" className="block text-xs font-medium text-[#35251D] mb-1">Existing Content Context (optional)</label>
+                        <textarea
+                          id="ai-static-content"
+                          rows={4}
+                          value={aiStaticForm.existingContent}
+                          onChange={(e) => setAiStaticForm({ ...aiStaticForm, existingContent: e.target.value })}
+                          placeholder="Page content or purpose description..."
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiSeo}
+                      disabled={aiLoading || !aiStaticForm.path.trim() || !aiStaticForm.label.trim() || !backendEnabled}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4" />
+                          Generate SEO with AI
+                        </>
+                      )}
+                    </button>
+                    {aiError && (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                        {aiError}
+                      </div>
+                    )}
+                    {aiResult && aiTab === 'static' && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+                        <h4 className="font-semibold text-emerald-900">Generated SEO Metadata</h4>
+                        <div className="space-y-2 text-xs">
+                          <div><strong>Meta Title:</strong> {aiResult.metaTitle}</div>
+                          <div><strong>Meta Description:</strong> {aiResult.metaDescription}</div>
+                          <div><strong>Focus Keyword:</strong> {aiResult.focusKeyword}</div>
+                          <div><strong>Secondary Keywords:</strong> {aiResult.secondaryKeywords?.join(', ')}</div>
+                          <div><strong>Canonical URL:</strong> {aiResult.canonicalUrl}</div>
+                          <div><strong>OG Title:</strong> {aiResult.ogTitle}</div>
+                          <div><strong>OG Description:</strong> {aiResult.ogDescription}</div>
+                          <div><strong>Twitter Title:</strong> {aiResult.twitterTitle}</div>
+                          <div><strong>Twitter Description:</strong> {aiResult.twitterDescription}</div>
+                          <div><strong>Schema Type:</strong> {aiResult.schemaType}</div>
+                          {aiResult.faqSchema && aiResult.faqSchema.length > 0 && (
+                            <div>
+                              <strong>FAQ Schema:</strong>
+                              <ul className="ml-4 mt-1 space-y-1">
+                                {aiResult.faqSchema.map((faq: any, i: number) => (
+                                  <li key={i} className="text-[11px]">Q: {faq.question} A: {faq.answer}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(aiResult)}
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Copy JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Homepage AI Form */}
+                {aiTab === 'homepage' && (
+                  <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="font-display text-base font-semibold text-[#35251D]">Generate SEO for Homepage</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-home-pujas" className="block text-xs font-medium text-[#35251D] mb-1">Featured Pujas (comma-separated names)</label>
+                        <input
+                          id="ai-home-pujas"
+                          value={aiHomepageForm.featuredPujas}
+                          onChange={(e) => setAiHomepageForm({ ...aiHomepageForm, featuredPujas: e.target.value })}
+                          placeholder="Mangal Dosh, Rudrabhishek, Kaal Sarp, Navagraha"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-home-cats" className="block text-xs font-medium text-[#35251D] mb-1">Categories (comma-separated names)</label>
+                        <input
+                          id="ai-home-cats"
+                          value={aiHomepageForm.categories}
+                          onChange={(e) => setAiHomepageForm({ ...aiHomepageForm, categories: e.target.value })}
+                          placeholder="Dosha Nivaran, Abhishek, Graha Shanti, Festival Pujas"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="ai-home-services" className="block text-xs font-medium text-[#35251D] mb-1">Services (comma-separated)</label>
+                        <input
+                          id="ai-home-services"
+                          value={aiHomepageForm.services}
+                          onChange={(e) => setAiHomepageForm({ ...aiHomepageForm, services: e.target.value })}
+                          placeholder="Puja booking, Kundli, Taxi, Cab, Donation"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAiSeo}
+                      disabled={aiLoading || !backendEnabled}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#701F27] hover:bg-[#54151B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer"
+                    >
+                      {aiLoading ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4" />
+                          Generate SEO with AI
+                        </>
+                      )}
+                    </button>
+                    {aiError && (
+                      <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                        {aiError}
+                      </div>
+                    )}
+                    {aiResult && aiTab === 'homepage' && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+                        <h4 className="font-semibold text-emerald-900">Generated SEO Metadata</h4>
+                        <div className="space-y-2 text-xs">
+                          <div><strong>Meta Title:</strong> {aiResult.metaTitle}</div>
+                          <div><strong>Meta Description:</strong> {aiResult.metaDescription}</div>
+                          <div><strong>Focus Keyword:</strong> {aiResult.focusKeyword}</div>
+                          <div><strong>Secondary Keywords:</strong> {aiResult.secondaryKeywords?.join(', ')}</div>
+                          <div><strong>Canonical URL:</strong> {aiResult.canonicalUrl}</div>
+                          <div><strong>OG Title:</strong> {aiResult.ogTitle}</div>
+                          <div><strong>OG Description:</strong> {aiResult.ogDescription}</div>
+                          <div><strong>Twitter Title:</strong> {aiResult.twitterTitle}</div>
+                          <div><strong>Twitter Description:</strong> {aiResult.twitterDescription}</div>
+                          {aiResult.organizationSchema && (
+                            <div><strong>Organization Schema:</strong> Included</div>
+                          )}
+                          {aiResult.websiteSchema && (
+                            <div><strong>Website Schema:</strong> Included</div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(aiResult)}
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Copy JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </>

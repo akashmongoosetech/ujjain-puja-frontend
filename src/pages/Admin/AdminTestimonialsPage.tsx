@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   Loader2,
   Plus,
   Search,
+  Settings,
   Star,
   Trash2,
   X,
@@ -18,6 +20,7 @@ import {
 } from '../../utils/homepageRules';
 import type {
   AdminTestimonialRecord,
+  TestimonialSeo,
   TestimonialStatus,
   TestimonialSummaryCounts,
 } from '../../types/homepage';
@@ -47,6 +50,25 @@ export function AdminTestimonialsPage() {
   const [isFeatured, setIsFeatured] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+
+  // SEO fields
+  const [seo, setSeo] = useState<TestimonialSeo>({
+    metaTitle: '',
+    metaDescription: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    schemaType: 'Review',
+    noIndex: false,
+    noFollow: false,
+  });
+  const [showSeo, setShowSeo] = useState(false);
 
   const loadList = useCallback(async () => {
     if (!backendEnabled) {
@@ -139,6 +161,22 @@ export function AdminTestimonialsPage() {
         content: content.trim(),
         status: 'APPROVED',
         isFeatured,
+        seo: {
+          metaTitle: seo.metaTitle?.trim() || undefined,
+          metaDescription: seo.metaDescription?.trim() || undefined,
+          focusKeyword: seo.focusKeyword?.trim() || undefined,
+          secondaryKeywords: seo.secondaryKeywords?.filter(k => k.trim()) || [],
+          canonicalUrl: seo.canonicalUrl?.trim() || undefined,
+          ogTitle: seo.ogTitle?.trim() || undefined,
+          ogDescription: seo.ogDescription?.trim() || undefined,
+          ogImageUrl: seo.ogImageUrl?.trim() || undefined,
+          twitterTitle: seo.twitterTitle?.trim() || undefined,
+          twitterDescription: seo.twitterDescription?.trim() || undefined,
+          twitterImageUrl: seo.twitterImageUrl?.trim() || undefined,
+          schemaType: seo.schemaType || 'Review',
+          noIndex: seo.noIndex || false,
+          noFollow: seo.noFollow || false,
+        },
       });
       setShowAdd(false);
       setName('');
@@ -147,6 +185,23 @@ export function AdminTestimonialsPage() {
       setRating(5);
       setContent('');
       setIsFeatured(false);
+      setSeo({
+        metaTitle: '',
+        metaDescription: '',
+        focusKeyword: '',
+        secondaryKeywords: [],
+        canonicalUrl: '',
+        ogTitle: '',
+        ogDescription: '',
+        ogImageUrl: '',
+        twitterTitle: '',
+        twitterDescription: '',
+        twitterImageUrl: '',
+        schemaType: 'Review',
+        noIndex: false,
+        noFollow: false,
+      });
+      setShowSeo(false);
       setFormErrors({});
       await loadList();
     } catch (err) {
@@ -420,6 +475,227 @@ export function AdminTestimonialsPage() {
                 />
                 Feature on Homepage
               </label>
+
+              {/* SEO Section */}
+              <div className="border-t border-[#E8D9C3] pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-display text-sm font-semibold text-[#701F27] flex items-center gap-2">
+                    <Settings className="w-4 h-4 text-[#E87516]" />
+                    Advanced SEO Settings
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowSeo(!showSeo)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E8D9C3] bg-[#FFF9F0] text-xs font-semibold text-[#35251D] hover:bg-[#FBF2E4] transition-all"
+                    aria-expanded={showSeo}
+                  >
+                    {showSeo ? (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                        Hide SEO
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+                        Show SEO
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {showSeo && (
+                  <div className="space-y-3 animate-slide-down">
+                    {/* Basic SEO */}
+                    <div className="space-y-3 p-3 rounded-xl bg-[#FFF9F0]/50 border border-[#E8D9C3]/50">
+                      <h4 className="font-display text-xs font-semibold text-[#701F27]">Basic SEO</h4>
+                      <div>
+                        <label htmlFor="seo-meta-title" className="block text-xs font-semibold text-[#35251D] mb-1">Meta Title</label>
+                        <input
+                          id="seo-meta-title"
+                          type="text"
+                          maxLength={60}
+                          value={seo.metaTitle || ''}
+                          onChange={(e) => setSeo({ ...seo, metaTitle: e.target.value })}
+                          placeholder="Custom title for search results (max 60 chars)"
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Leave empty to use testimonial name.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-meta-desc" className="block text-xs font-semibold text-[#35251D] mb-1">Meta Description</label>
+                        <textarea
+                          id="seo-meta-desc"
+                          rows={2}
+                          maxLength={160}
+                          value={seo.metaDescription || ''}
+                          onChange={(e) => setSeo({ ...seo, metaDescription: e.target.value })}
+                          placeholder="Custom description for search results (max 160 chars)"
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Leave empty to use testimonial content.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-focus-kw" className="block text-xs font-semibold text-[#35251D] mb-1">Focus Keyword</label>
+                        <input
+                          id="seo-focus-kw"
+                          type="text"
+                          maxLength={100}
+                          value={seo.focusKeyword || ''}
+                          onChange={(e) => setSeo({ ...seo, focusKeyword: e.target.value })}
+                          placeholder="Primary keyword (e.g., 'Ujjain puja service review')"
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-secondary-kw" className="block text-xs font-semibold text-[#35251D] mb-1">Secondary Keywords (comma-separated)</label>
+                        <input
+                          id="seo-secondary-kw"
+                          type="text"
+                          value={seo.secondaryKeywords?.join(', ') || ''}
+                          onChange={(e) => setSeo({ ...seo, secondaryKeywords: e.target.value.split(',').map(k => k.trim()).filter(Boolean) })}
+                          placeholder="Related keywords separated by commas"
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-canonical" className="block text-xs font-semibold text-[#35251D] mb-1">Canonical URL</label>
+                        <input
+                          id="seo-canonical"
+                          type="url"
+                          value={seo.canonicalUrl || ''}
+                          onChange={(e) => setSeo({ ...seo, canonicalUrl: e.target.value })}
+                          placeholder="https://ujjayini-pooja.sosapient.in/testimonials/..."
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm font-mono text-xs"
+                        />
+                        <p className="text-[11px] text-[#665045] mt-1">Leave empty for auto-generated.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="seo-schema-type" className="block text-xs font-semibold text-[#35251D] mb-1">Schema Type</label>
+                        <select
+                          id="seo-schema-type"
+                          value={seo.schemaType || 'Review'}
+                          onChange={(e) => setSeo({ ...seo, schemaType: e.target.value })}
+                          className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                        >
+                          <option value="Review">Review</option>
+                          <option value="CreativeWork">CreativeWork</option>
+                        </select>
+                        <p className="text-[11px] text-[#665045] mt-1">Structured data type for search engines.</p>
+                      </div>
+                    </div>
+
+                    {/* Open Graph & Twitter */}
+                    <div className="space-y-3 p-3 rounded-xl bg-[#FFF9F0]/50 border border-[#E8D9C3]/50">
+                      <h4 className="font-display text-xs font-semibold text-[#701F27]">Open Graph &amp; Twitter Cards</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label htmlFor="seo-og-title" className="block text-xs font-semibold text-[#35251D] mb-1">OG Title</label>
+                          <input
+                            id="seo-og-title"
+                            type="text"
+                            maxLength={95}
+                            value={seo.ogTitle || ''}
+                            onChange={(e) => setSeo({ ...seo, ogTitle: e.target.value })}
+                            placeholder="Title for Facebook/LinkedIn"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-title" className="block text-xs font-semibold text-[#35251D] mb-1">Twitter Title</label>
+                          <input
+                            id="seo-twitter-title"
+                            type="text"
+                            maxLength={70}
+                            value={seo.twitterTitle || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterTitle: e.target.value })}
+                            placeholder="Title for Twitter/X"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-og-desc" className="block text-xs font-semibold text-[#35251D] mb-1">OG Description</label>
+                          <textarea
+                            id="seo-og-desc"
+                            rows={2}
+                            maxLength={200}
+                            value={seo.ogDescription || ''}
+                            onChange={(e) => setSeo({ ...seo, ogDescription: e.target.value })}
+                            placeholder="Description for Facebook/LinkedIn"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-desc" className="block text-xs font-semibold text-[#35251D] mb-1">Twitter Description</label>
+                          <textarea
+                            id="seo-twitter-desc"
+                            rows={2}
+                            maxLength={200}
+                            value={seo.twitterDescription || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterDescription: e.target.value })}
+                            placeholder="Description for Twitter/X"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-og-image" className="block text-xs font-semibold text-[#35251D] mb-1">OG Image URL</label>
+                          <input
+                            id="seo-og-image"
+                            type="url"
+                            value={seo.ogImageUrl || ''}
+                            onChange={(e) => setSeo({ ...seo, ogImageUrl: e.target.value })}
+                            placeholder="https://.../og-image.jpg (1200x630)"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm font-mono text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="seo-twitter-image" className="block text-xs font-semibold text-[#35251D] mb-1">Twitter Image URL</label>
+                          <input
+                            id="seo-twitter-image"
+                            type="url"
+                            value={seo.twitterImageUrl || ''}
+                            onChange={(e) => setSeo({ ...seo, twitterImageUrl: e.target.value })}
+                            placeholder="https://.../twitter-image.jpg (1200x675)"
+                            className="w-full rounded-lg border border-[#E8D9C3] bg-white px-3 py-2 text-sm font-mono text-xs"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-[#665045]">Leave empty to use testimonial profile image as social image.</p>
+                    </div>
+
+                    {/* Keywords & Robots */}
+                    <div className="space-y-3 p-3 rounded-xl bg-[#FFF9F0]/50 border border-[#E8D9C3]/50">
+                      <h4 className="font-display text-xs font-semibold text-[#701F27]">Keywords &amp; Robots</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E8D9C3] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={seo.noIndex || false}
+                            onChange={(e) => setSeo({ ...seo, noIndex: e.target.checked })}
+                            className="mt-0.5 accent-[#701F27]"
+                          />
+                          <span className="text-xs">
+                            <strong className="text-[#35251D] block">No Index</strong>
+                            <span className="text-[#665045]">Prevent search engines from indexing.</span>
+                          </span>
+                        </label>
+                        <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E8D9C3] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={seo.noFollow || false}
+                            onChange={(e) => setSeo({ ...seo, noFollow: e.target.checked })}
+                            className="mt-0.5 accent-[#701F27]"
+                          />
+                          <span className="text-xs">
+                            <strong className="text-[#35251D] block">No Follow</strong>
+                            <span className="text-[#665045]">Don't follow links on this page.</span>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

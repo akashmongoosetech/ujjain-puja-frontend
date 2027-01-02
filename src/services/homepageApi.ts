@@ -6,6 +6,7 @@ import type {
   HomepagePayload,
   PublicTestimonialRecord,
   SubmitTestimonialInput,
+  TestimonialSeo,
   TestimonialStatus,
   TestimonialSummaryCounts,
 } from '../types/homepage';
@@ -116,6 +117,7 @@ export const homepageApi = {
       isFeatured?: boolean;
       displayOrder?: number;
       adminNote?: string;
+      seo?: TestimonialSeo;
     }
   ): Promise<{ success: boolean; message: string; data: AdminTestimonialRecord }> {
     return apiRequest('/admin/testimonials', {
@@ -133,6 +135,7 @@ export const homepageApi = {
         isFeatured: boolean;
         displayOrder: number;
         adminNote: string;
+        seo?: TestimonialSeo;
       }
     >
   ): Promise<{ success: boolean; message: string; data: AdminTestimonialRecord }> {

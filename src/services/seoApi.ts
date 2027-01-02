@@ -3,11 +3,16 @@ import type {
   AeoGeoOverview,
   IndexingHistoryRecord,
   IndexingJobRecord,
+  KeywordDensityAnalysis,
+  KeywordSuggestions,
+  KeywordStrategyValidation,
+  RelevantKeywordsRequest,
   SearchEngineProviderStatus,
   SeoAuditRecord,
   SeoAuditReport,
   SeoSettings,
   SlugRedirectRecord,
+  SpiritualKeywordClusters,
   WebsiteChangeLogRecord,
   WebsiteSeoDashboard,
   WebsiteUrlFilter,
@@ -191,6 +196,13 @@ export const seoApi = {
     );
   },
 
+  async regenerateImageSitemap() {
+    return apiRequest<ApiResponse<{ bytes: number; urlCount: number; imageCount: number; generatedAt: string }>>(
+      '/admin/website-seo/sitemap/regenerate-image',
+      { method: 'POST', role: 'ADMIN' }
+    );
+  },
+
   async submitSitemap(provider: 'ALL' | 'GOOGLE_SEARCH_CONSOLE' | 'BING_WEBMASTER' = 'ALL') {
     return apiRequest<ApiResponse<{ sitemapUrl: string; results: Array<Record<string, unknown>> }>>(
       '/admin/website-seo/sitemap/submit',
@@ -282,5 +294,169 @@ export const seoApi = {
         body: JSON.stringify({ buildVersion: buildVersion || '' }),
       }
     );
+  },
+
+  // IndexNow Protocol (Phase 4)
+  async getIndexNowStatus() {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/indexnow/status', {
+      role: 'ADMIN',
+    });
+  },
+
+  async submitIndexNowUrls(payload: { urls?: string[]; path?: string }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/indexnow/submit', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // AI-Powered SEO Generation (Phase 3)
+  async generatePujaSeo(payload: {
+    name: string;
+    slug: string;
+    category?: string;
+    shortDescription?: string;
+    significance?: string;
+    location?: string;
+    packages?: Array<{ name: string; price: number }>;
+    faqs?: Array<{ question: string; answer: string }>;
+  }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/generate/puja', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async generateBlogSeo(payload: {
+    title: string;
+    slug: string;
+    excerpt?: string;
+    content?: string;
+    category?: string;
+    tags?: string[];
+    author?: string;
+  }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/generate/blog', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async generateCategorySeo(payload: {
+    name: string;
+    slug: string;
+    description?: string;
+    pujas?: Array<{ name: string }>;
+  }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/generate/category', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async generateStaticPageSeo(payload: {
+    path: string;
+    label: string;
+    existingContent?: string;
+  }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/generate/static-page', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async generateHomepageSeo(payload: {
+    featuredPujas?: Array<{ name: string }>;
+    categories?: Array<{ name: string }>;
+    testimonials?: Array<any>;
+    services?: string[];
+  }) {
+    return apiRequest<ApiResponse<any>>('/admin/website-seo/generate/homepage', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // Keyword Strategy (Phase 5)
+  async analyzeKeywordDensity(payload: {
+    entityType: string;
+    entityId?: string;
+    entityData: {
+      description?: string;
+      content?: string;
+      shortDescription?: string;
+      overview?: string;
+      seo?: {
+        focusKeyword?: string;
+        secondaryKeywords?: string[];
+      };
+    };
+  }) {
+    return apiRequest<ApiResponse<KeywordDensityAnalysis>>('/admin/website-seo/keywords/analyze-density', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getKeywordSuggestions(payload: {
+    entityType: string;
+    entityData: {
+      description?: string;
+      content?: string;
+      shortDescription?: string;
+      overview?: string;
+      seo?: {
+        focusKeyword?: string;
+        secondaryKeywords?: string[];
+      };
+    };
+    existingKeywords?: string[];
+  }) {
+    return apiRequest<ApiResponse<KeywordSuggestions>>('/admin/website-seo/keywords/suggestions', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async validateKeywordStrategy(payload: {
+    entityType: string;
+    entityData: {
+      description?: string;
+      content?: string;
+      shortDescription?: string;
+      overview?: string;
+      seo?: {
+        focusKeyword?: string;
+        secondaryKeywords?: string[];
+      };
+    };
+  }) {
+    return apiRequest<ApiResponse<KeywordStrategyValidation>>('/admin/website-seo/keywords/validate', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getKeywordClusters() {
+    return apiRequest<ApiResponse<SpiritualKeywordClusters>>('/admin/website-seo/keywords/clusters', {
+      role: 'ADMIN',
+    });
+  },
+
+  async getRelevantKeywords(payload: RelevantKeywordsRequest) {
+    return apiRequest<ApiResponse<{ contentType: string; keywords: string[] }>>('/admin/website-seo/keywords/relevant', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: JSON.stringify(payload),
+    });
   },
 };

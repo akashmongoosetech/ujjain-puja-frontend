@@ -91,6 +91,7 @@ export interface HomepageConfig {
     description: string;
     steps: HomepageHowItWorksStep[];
   };
+  seo?: HomepageSeo;
   updatedAt?: string | null;
 }
 
@@ -170,6 +171,23 @@ export interface PublicBlogSummary {
   publishedAt: string | null;
 }
 
+export interface TestimonialSeo {
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageUrl?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImageUrl?: string;
+  schemaType?: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+}
+
 export interface PublicTestimonialRecord {
   id: string;
   name: string;
@@ -181,6 +199,7 @@ export interface PublicTestimonialRecord {
   profileImageUrl: string;
   isFeatured: boolean;
   publishedAt: string | null;
+  seo?: TestimonialSeo;
 }
 
 export interface AdminTestimonialRecord extends PublicTestimonialRecord {
@@ -199,8 +218,26 @@ export interface TestimonialSummaryCounts {
   rejected: number;
 }
 
+export interface HomepageSeo {
+  metaTitle?: string;
+  metaDescription?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageUrl?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImageUrl?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  schemaType?: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+}
+
 export interface HomepagePayload {
   config: HomepageConfig;
+  seo?: HomepageSeo;
   featuredServices: FeaturedServiceCard[];
   services: {
     pujas: PublicPujaSummary[];

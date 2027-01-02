@@ -4,11 +4,14 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  Globe,
   Loader2,
   Plus,
   RotateCcw,
   Save,
+  Search,
   Trash2,
+  Twitter,
 } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
 import { homepageApi } from '../../services/homepageApi';
@@ -26,9 +29,10 @@ import type {
   HomepageConfig,
   HomepageIconKey,
   HomepageTestimonialStyle,
+  HomepageSeo,
 } from '../../types/homepage';
 
-type TabKey = 'hero' | 'services' | 'blogs' | 'testimonials' | 'why' | 'how';
+type TabKey = 'hero' | 'services' | 'blogs' | 'testimonials' | 'why' | 'how' | 'seo';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'hero', label: 'Hero Section' },
@@ -37,6 +41,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'testimonials', label: 'Testimonials' },
   { key: 'why', label: 'Why Choose Us' },
   { key: 'how', label: 'How It Works' },
+  { key: 'seo', label: 'SEO Settings' },
 ];
 
 export function AdminHomepageSettingsPage() {
@@ -56,6 +61,24 @@ export function AdminHomepageSettingsPage() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [success, setSuccess] = useState<string | null>(null);
 
+  // SEO state
+  const [seo, setSeo] = useState<HomepageSeo>({
+    metaTitle: '',
+    metaDescription: '',
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    schemaType: 'WebSite',
+    noIndex: false,
+    noFollow: false,
+  });
+
   const loadSettings = useCallback(async () => {
     if (!backendEnabled) {
       setLoading(false);
@@ -65,7 +88,10 @@ export function AdminHomepageSettingsPage() {
     setError(null);
     try {
       const res = await homepageApi.getAdminHomepage();
-      if (res.data) setConfig(res.data);
+      if (res.data) {
+        setConfig(res.data);
+        if (res.data.seo) setSeo(res.data.seo);
+      }
       if (Array.isArray(res.availableFeaturedOptions)) {
         setFeaturedOptions(res.availableFeaturedOptions);
       }
@@ -94,8 +120,12 @@ export function AdminHomepageSettingsPage() {
 
     setSaving(true);
     try {
-      const res = await homepageApi.updateAdminHomepage(config);
-      if (res.data) setConfig(res.data);
+      const payload = { ...config, seo };
+      const res = await homepageApi.updateAdminHomepage(payload);
+      if (res.data) {
+        setConfig(res.data);
+        if (res.data.seo) setSeo(res.data.seo);
+      }
       setSuccess(res.message || 'Homepage settings saved.');
     } catch (err) {
       setError(formatHomepageError(err));
@@ -1183,6 +1213,230 @@ export function AdminHomepageSettingsPage() {
                     </button>
                   )}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'seo' && (
+              <div className="space-y-6">
+                <p className="text-sm text-[#665045]">
+                  Configure SEO metadata for the homepage. Leave fields blank to use auto-generated defaults based on site settings.
+                </p>
+
+                <fieldset className="border border-[#E5DDD0] rounded-xl p-5 space-y-5 bg-[#FAF7F2]">
+                  <legend className="font-display text-lg font-semibold text-[#35251D] flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-[#E87516]" />
+                    Basic SEO
+                  </legend>
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="seo-meta-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                        Meta Title
+                      </label>
+                      <input
+                        id="seo-meta-title"
+                        value={seo.metaTitle}
+                        onChange={(e) => setSeo({ ...seo, metaTitle: e.target.value })}
+                        placeholder="Auto: Site name + tagline"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        maxLength={160}
+                      />
+                      <p className="text-[11px] text-[#665045] mt-1">Max 160 characters</p>
+                    </div>
+                    <div>
+                      <label htmlFor="seo-meta-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                        Meta Description
+                      </label>
+                      <textarea
+                        id="seo-meta-desc"
+                        rows={2}
+                        value={seo.metaDescription}
+                        onChange={(e) => setSeo({ ...seo, metaDescription: e.target.value })}
+                        placeholder="Auto: Default site description"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        maxLength={320}
+                      />
+                      <p className="text-[11px] text-[#665045] mt-1">Max 320 characters</p>
+                    </div>
+                    <div>
+                      <label htmlFor="seo-canonical" className="block text-xs font-medium text-[#35251D] mb-1">
+                        Canonical URL
+                      </label>
+                      <input
+                        id="seo-canonical"
+                        value={seo.canonicalUrl}
+                        onChange={(e) => setSeo({ ...seo, canonicalUrl: e.target.value })}
+                        placeholder="Auto: /"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm font-mono"
+                      />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="seo-focus-kw" className="block text-xs font-medium text-[#35251D] mb-1">
+                          Primary Focus Keyword
+                        </label>
+                        <input
+                          id="seo-focus-kw"
+                          value={seo.focusKeyword}
+                          onChange={(e) => setSeo({ ...seo, focusKeyword: e.target.value })}
+                          placeholder="e.g., Ujjain Puja"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-schema" className="block text-xs font-medium text-[#35251D] mb-1">
+                          Schema Type
+                        </label>
+                        <select
+                          id="seo-schema"
+                          value={seo.schemaType}
+                          onChange={(e) => setSeo({ ...seo, schemaType: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        >
+                          <option value="WebSite">WebSite</option>
+                          <option value="Organization">Organization</option>
+                          <option value="LocalBusiness">LocalBusiness</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-6 text-xs pt-2 border-t border-[#E5DDD0]">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={seo.noIndex}
+                          onChange={(e) => setSeo({ ...seo, noIndex: e.target.checked })}
+                          className="accent-[#701F27]"
+                        />
+                        noindex
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={seo.noFollow}
+                          onChange={(e) => setSeo({ ...seo, noFollow: e.target.checked })}
+                          className="accent-[#701F27]"
+                        />
+                        nofollow
+                      </label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className="border border-[#E5DDD0] rounded-xl p-5 space-y-5 bg-[#FAF7F2]">
+                  <legend className="font-display text-lg font-semibold text-[#35251D] flex items-center gap-2">
+                    <Search className="w-5 h-5 text-[#E87516]" />
+                    Open Graph (Facebook, LinkedIn, WhatsApp)
+                  </legend>
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="seo-og-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                        OG Title
+                      </label>
+                      <input
+                        id="seo-og-title"
+                        value={seo.ogTitle}
+                        onChange={(e) => setSeo({ ...seo, ogTitle: e.target.value })}
+                        placeholder="Auto: Meta title"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        maxLength={160}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="seo-og-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                        OG Description
+                      </label>
+                      <textarea
+                        id="seo-og-desc"
+                        rows={2}
+                        value={seo.ogDescription}
+                        onChange={(e) => setSeo({ ...seo, ogDescription: e.target.value })}
+                        placeholder="Auto: Meta description"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        maxLength={320}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="seo-og-image" className="block text-xs font-medium text-[#35251D] mb-1">
+                        OG Image URL
+                      </label>
+                      <input
+                        id="seo-og-image"
+                        value={seo.ogImageUrl}
+                        onChange={(e) => setSeo({ ...seo, ogImageUrl: e.target.value })}
+                        placeholder="Auto: Hero background image"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className="border border-[#E5DDD0] rounded-xl p-5 space-y-5 bg-[#FAF7F2]">
+                  <legend className="font-display text-lg font-semibold text-[#35251D] flex items-center gap-2">
+                    <Twitter className="w-5 h-5 text-[#1DA1F2]" />
+                    Twitter Card
+                  </legend>
+                  <div className="space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="seo-twitter-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                          Twitter Title
+                        </label>
+                        <input
+                          id="seo-twitter-title"
+                          value={seo.twitterTitle}
+                          onChange={(e) => setSeo({ ...seo, twitterTitle: e.target.value })}
+                          placeholder="Auto: Meta title"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                          maxLength={160}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="seo-twitter-image" className="block text-xs font-medium text-[#35251D] mb-1">
+                          Twitter Image URL
+                        </label>
+                        <input
+                          id="seo-twitter-image"
+                          value={seo.twitterImageUrl}
+                          onChange={(e) => setSeo({ ...seo, twitterImageUrl: e.target.value })}
+                          placeholder="Auto: Hero background image"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="seo-twitter-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                        Twitter Description
+                      </label>
+                      <textarea
+                        id="seo-twitter-desc"
+                        rows={2}
+                        value={seo.twitterDescription}
+                        onChange={(e) => setSeo({ ...seo, twitterDescription: e.target.value })}
+                        placeholder="Auto: Meta description"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                        maxLength={320}
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className="border border-[#E5DDD0] rounded-xl p-5 space-y-5 bg-[#FAF7F2]">
+                  <legend className="font-display text-lg font-semibold text-[#35251D] flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                    Secondary Keywords
+                  </legend>
+                  <div>
+                    <label htmlFor="seo-secondary-kw" className="block text-xs font-medium text-[#35251D] mb-1">
+                      Comma-separated keywords (auto-populated from site services if empty)
+                    </label>
+                    <input
+                      id="seo-secondary-kw"
+                      value={Array.isArray(seo.secondaryKeywords) ? seo.secondaryKeywords.join(', ') : ''}
+                      onChange={(e) => setSeo({ ...seo, secondaryKeywords: e.target.value.split(',').map(k => k.trim()).filter(Boolean) })}
+                      placeholder="Puja Booking Ujjain, Janam Kundli Making, Local Taxi Booking Ujjain, Long Distance Cab Ujjain"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-white text-sm"
+                    />
+                  </div>
+                </fieldset>
               </div>
             )}
           </div>

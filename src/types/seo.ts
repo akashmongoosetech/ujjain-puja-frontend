@@ -66,6 +66,7 @@ export interface SeoSettings {
   bingSiteUrl?: string;
   automation?: SeoAutomationSettings;
   lastSitemapGeneratedAt?: string | null;
+  lastImageSitemapGeneratedAt?: string | null;
   lastFullSyncAt?: string | null;
   lastFullAuditAt?: string | null;
   lastIndexingSubmittedAt?: string | null;
@@ -187,7 +188,7 @@ export interface WebsiteUrlRecord {
 }
 
 export interface SearchEngineProviderStatus {
-  provider: 'GOOGLE_SEARCH_CONSOLE' | 'BING_WEBMASTER' | 'GOOGLE_INDEXING_API';
+  provider: 'GOOGLE_SEARCH_CONSOLE' | 'BING_WEBMASTER' | 'GOOGLE_INDEXING_API' | 'INDEXNOW';
   name: string;
   status: 'CONNECTED' | 'NOT_CONNECTED' | 'PARTIALLY_CONFIGURED' | 'UNSUPPORTED';
   configuredProperty: string;
@@ -338,4 +339,83 @@ export interface AeoGeoOverview {
     geoRecommendations: string[];
     lastSyncedAt?: string | null;
   }>;
+}
+
+// Keyword Strategy Types (Phase 5)
+export interface KeywordDensityAnalysis {
+  totalWords: number;
+  keywordDensity: Record<string, {
+    count: number;
+    density: number;
+    optimal: boolean;
+    status: 'underused' | 'optimal' | 'overused';
+  }>;
+  foundKeywords: string[];
+  missingKeywords: string[];
+  recommendations: string[];
+}
+
+export interface KeywordSuggestions {
+  focusKeyword: string;
+  secondaryKeywords: string[];
+  allSuggestions: string[];
+  extractedFromContent: string[];
+  relevantClusters: string[];
+}
+
+export interface KeywordStrategyValidation {
+  isValid: boolean;
+  issues: string[];
+  warnings: string[];
+  densityAnalysis: KeywordDensityAnalysis | null;
+  suggestions: KeywordSuggestions;
+}
+
+export interface SpiritualKeywordClusters {
+  ujjain: string[];
+  puja_rituals: string[];
+  dosha_remedies: string[];
+  pilgrimage_travel: string[];
+  kundli_astrology: string[];
+  temples_sites: string[];
+}
+
+export interface AnalyzeKeywordDensityRequest {
+  entityType: string;
+  entityId?: string;
+  entityData: {
+    description?: string;
+    content?: string;
+    shortDescription?: string;
+    overview?: string;
+    seo?: EntitySeoFields;
+  };
+}
+
+export interface KeywordSuggestionsRequest {
+  entityType: string;
+  entityData: {
+    description?: string;
+    content?: string;
+    shortDescription?: string;
+    overview?: string;
+    seo?: EntitySeoFields;
+  };
+  existingKeywords?: string[];
+}
+
+export interface ValidateKeywordStrategyRequest {
+  entityType: string;
+  entityData: {
+    description?: string;
+    content?: string;
+    shortDescription?: string;
+    overview?: string;
+    seo?: EntitySeoFields;
+  };
+}
+
+export interface RelevantKeywordsRequest {
+  contentType: string;
+  customKeywords?: string[];
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, RefreshCw, Star } from 'lucide-react';
 import { Seo } from '../../components/common/Seo';
@@ -12,13 +12,62 @@ import {
   getInitials,
   validateTestimonialSubmission,
 } from '../../utils/homepageRules';
-import type { PublicTestimonialRecord } from '../../types/homepage';
+import type { PublicTestimonialRecord, TestimonialSeo } from '../../types/homepage';
 
 export function TestimonialsPage() {
   const backendEnabled = homepageApi.isEnabled();
   const [items, setItems] = useState<PublicTestimonialRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(backendEnabled);
   const [error, setError] = useState<string | null>(null);
+
+  // Build aggregate SEO from all testimonials
+  const aggregateSeo = useMemo(() => {
+    const allKeywords: string[] = [];
+    let hasNoIndex = false;
+    let hasNoFollow = false;
+
+    for (const t of items) {
+      if (t.seo) {
+        if (t.seo.focusKeyword) allKeywords.push(t.seo.focusKeyword);
+        if (t.seo.secondaryKeywords?.length) allKeywords.push(...t.seo.secondaryKeywords);
+        if (t.seo.noIndex) hasNoIndex = true;
+        if (t.seo.noFollow) hasNoFollow = true;
+      }
+    }
+
+    // Build Review schema for all testimonials
+    const reviewSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: items.map((t, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': t.seo?.schemaType || 'Review',
+          author: {
+            '@type': 'Person',
+            name: t.name,
+          },
+          reviewBody: t.content,
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: t.rating,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          datePublished: t.publishedAt,
+          ...(t.profileImageUrl && { image: t.profileImageUrl }),
+        },
+      })),
+    };
+
+    return {
+      keywords: allKeywords,
+      noIndex: hasNoIndex,
+      noFollow: hasNoFollow,
+      schema: reviewSchema,
+    };
+  }, [items]);
 
   // Public feedback submission form (saved as PENDING for Admin moderation)
   const [name, setName] = useState('');
@@ -114,6 +163,10 @@ export function TestimonialsPage() {
         title="Customer Testimonials"
         description="Read approved feedback from devotees and visiting families who used Ujjain Puja services, Kundli Making, local darshan taxis, and intercity cabs."
         canonicalPath="/testimonials"
+        keywords={aggregateSeo.keywords}
+        schema={aggregateSeo.schema}
+        noIndex={aggregateSeo.noIndex}
+        noFollow={aggregateSeo.noFollow}
       />
 
       <section className="bg-[#FBF2E4] border-b border-[#E8D9C3] temple-lattice">

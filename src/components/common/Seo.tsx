@@ -33,6 +33,8 @@ interface SeoProps {
   noIndex?: boolean;
   noFollow?: boolean;
   schema?: Record<string, unknown> | Record<string, unknown>[];
+  htmlLang?: string;
+  hreflangAlternates?: Record<string, string>;
 }
 
 function setMetaTag(attribute: 'name' | 'property', key: string, content: string) {
@@ -88,6 +90,8 @@ export function Seo({
   noIndex = false,
   noFollow = false,
   schema,
+  htmlLang = 'en-IN',
+  hreflangAlternates = {},
 }: SeoProps) {
   const { settings, getPageOverride } = useSeoConfig();
 
@@ -156,6 +160,29 @@ export function Seo({
 
     const effectiveNoIndex = isPrivatePath || noIndex || Boolean(override?.noIndex);
     const effectiveNoFollow = isPrivatePath || noFollow || Boolean(override?.noFollow);
+
+    // HTML lang attribute
+    document.documentElement.lang = htmlLang;
+
+    // Hreflang alternates
+    if (Object.keys(hreflangAlternates).length > 0) {
+      // Remove existing hreflang links
+      document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+      // Add new ones
+      Object.entries(hreflangAlternates).forEach(([hreflang, href]) => {
+        const link = document.createElement('link');
+        link.setAttribute('rel', 'alternate');
+        link.setAttribute('hreflang', hreflang);
+        link.setAttribute('href', href);
+        document.head.appendChild(link);
+      });
+      // Also add x-default
+      const xDefaultLink = document.createElement('link');
+      xDefaultLink.setAttribute('rel', 'alternate');
+      xDefaultLink.setAttribute('hreflang', 'x-default');
+      xDefaultLink.setAttribute('href', hreflangAlternates['en-IN'] || resolvedCanonical);
+      document.head.appendChild(xDefaultLink);
+    }
 
     // Standard SEO
     setMetaTag('name', 'description', resolvedDescription);
@@ -229,6 +256,8 @@ export function Seo({
       if (ogType === 'article') {
         removeMetaTags('meta[property="article:published_time"], meta[property="article:modified_time"], meta[property="article:tag"]');
       }
+      // Clean up hreflang links
+      document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
     };
   }, [
     title,
@@ -253,6 +282,8 @@ export function Seo({
     noIndex,
     noFollow,
     schema,
+    htmlLang,
+    hreflangAlternates,
     settings,
     getPageOverride,
   ]);

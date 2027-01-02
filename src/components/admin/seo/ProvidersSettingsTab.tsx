@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2, RefreshCw, Save, Send, ShieldCheck } from 'lucide-react';
+import { Loader2, RefreshCw, Save, Send, ShieldCheck, Zap, Image } from 'lucide-react';
 import { seoApi } from '../../../services/seoApi';
 import { useAppContext } from '../../../context/AppContext';
 import type { SearchEngineProviderStatus, SeoSettings } from '../../../types/seo';
@@ -77,7 +77,7 @@ export function ProvidersSettingsTab({
   return (
     <div className="space-y-6">
       {/* Real Search Engine Providers Status */}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-4 gap-4">
         {providers.map((p) => (
           <div key={p.provider} className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-2.5">
             <div className="flex items-start justify-between gap-2">
@@ -92,6 +92,51 @@ export function ProvidersSettingsTab({
             )}
           </div>
         ))}
+      </div>
+
+      {/* IndexNow Protocol Status */}
+      <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3">
+        <h3 className="font-display text-base font-semibold text-[#35251D] inline-flex items-center gap-2">
+          <Zap className="w-4 h-4 text-[#E87516]" />
+          IndexNow Protocol (Instant Indexing)
+        </h3>
+        <div className="grid lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${providers.find(p => p.provider === 'INDEXNOW')?.status === 'CONNECTED' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-700'}`}>
+                {providers.find(p => p.provider === 'INDEXNOW')?.status === 'CONNECTED' ? 'CONNECTED' : 'NOT CONNECTED'}
+              </span>
+            </div>
+            <p className="text-xs text-[#665045] mt-2 leading-relaxed">
+              {providers.find(p => p.provider === 'INDEXNOW')?.note || 'Set INDEXNOW_KEY and INDEXNOW_HOST in backend environment variables.'}
+            </p>
+            {providers.find(p => p.provider === 'INDEXNOW')?.configuredProperty && (
+              <p className="font-mono text-[11px] text-[#701F27] truncate mt-1">Host: {providers.find(p => p.provider === 'INDEXNOW')?.configuredProperty}</p>
+            )}
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={!backendEnabled || busyOp === 'indexnow-status'}
+              onClick={async () => {
+                setBusyOp('indexnow-status');
+                try {
+                  const res = await seoApi.getIndexNowStatus();
+                  onMutated();
+                  showToast({ type: 'success', title: 'Refreshed', description: 'IndexNow status updated.' });
+                } catch (err) {
+                  showToast({ type: 'error', title: 'Failed', description: err instanceof Error ? err.message : 'Could not refresh IndexNow status.' });
+                } finally {
+                  setBusyOp(null);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] hover:border-[#E87516] text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${busyOp === 'indexnow-status' ? 'animate-spin' : ''}`} />
+              Refresh Status
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Discovery & Deployment Sync Actions */}
@@ -109,6 +154,15 @@ export function ProvidersSettingsTab({
           >
             <RefreshCw className={`w-3.5 h-3.5 ${busyOp === 'regen-sitemap' ? 'animate-spin' : ''}`} />
             Regenerate Sitemap
+          </button>
+          <button
+            type="button"
+            disabled={!backendEnabled || busyOp !== null}
+            onClick={() => void runAction('regen-image-sitemap', () => seoApi.regenerateImageSitemap())}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] hover:border-[#E87516] text-xs font-semibold cursor-pointer disabled:opacity-50"
+          >
+            <Image className={`w-3.5 h-3.5 ${busyOp === 'regen-image-sitemap' ? 'animate-spin' : ''}`} />
+            Regenerate Image Sitemap
           </button>
           <button
             type="button"
@@ -136,7 +190,71 @@ export function ProvidersSettingsTab({
             Run Build / Deployment Sync
           </button>
         </div>
-        <p className="text-[11px] text-[#665045]">
+
+        {/* IndexNow Manual Submission */}
+        <div className="border-t border-[#EFE6D8] pt-3">
+          <h4 className="font-display text-sm font-semibold text-[#35251D] inline-flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-[#E87516]" />
+            IndexNow Instant Submission
+          </h4>
+          <p className="text-[11px] text-[#665045] mt-1 mb-3">
+            Submit specific URLs instantly to Bing, Yandex, Seznam, Yep, Naver & other participating engines.
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              disabled={!backendEnabled || busyOp === 'indexnow-all'}
+              onClick={async () => {
+                setBusyOp('indexnow-all');
+                try {
+                  // Get all published URLs from the website URL registry
+                  const res = await seoApi.submitIndexNowUrls({});
+                  showToast({ type: 'success', title: 'Submitted', description: res.message });
+                  onMutated();
+                } catch (err) {
+                  showToast({ type: 'error', title: 'Failed', description: err instanceof Error ? err.message : 'IndexNow submission failed.' });
+                } finally {
+                  setBusyOp(null);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {busyOp === 'indexnow-all' ? (
+                <>
+                  <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="none"/><path className="opacity-75" d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Zap className="w-3.5 h-3.5" />
+                  Submit All Published URLs
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={!backendEnabled || busyOp === 'indexnow-home'}
+              onClick={async () => {
+                setBusyOp('indexnow-home');
+                try {
+                  const res = await seoApi.submitIndexNowUrls({ path: '/' });
+                  showToast({ type: 'success', title: 'Submitted', description: res.message });
+                  onMutated();
+                } catch (err) {
+                  showToast({ type: 'error', title: 'Failed', description: err instanceof Error ? err.message : 'IndexNow submission failed.' });
+                } finally {
+                  setBusyOp(null);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] hover:border-[#E87516] text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Submit Homepage Only
+            </button>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-[#665045] mt-3">
           API keys and service account credentials are strictly stored in server-side environment variables and are never exposed in this dashboard.
         </p>
       </div>

@@ -32,12 +32,72 @@ export function CategoryDetailPage() {
   const catId = category.id ?? `cat-${category.slug}`;
   const pujas = allPujas.filter((p) => p.categoryId === catId || p.category === category.slug);
 
+  const seo = category.seo || {};
+  const metaTitle = seo.metaTitle || `${category.name} in Ujjain`;
+  const metaDescription = seo.metaDescription || category.shortDescription;
+  const canonicalUrl = seo.canonicalUrl || `/puja-categories/${category.slug}`;
+  const ogTitle = seo.ogTitle || metaTitle;
+  const ogDescription = seo.ogDescription || metaDescription;
+  const ogImageUrl = seo.ogImageUrl || category.image;
+  const twitterTitle = seo.twitterTitle || metaTitle;
+  const twitterDescription = seo.twitterDescription || metaDescription;
+  const twitterImageUrl = seo.twitterImageUrl || category.image;
+  const focusKeyword = seo.focusKeyword;
+  const secondaryKeywords = seo.secondaryKeywords || [];
+  const schemaType = seo.schemaType || 'CollectionPage';
+  const noIndex = seo.noIndex;
+  const noFollow = seo.noFollow;
+
+  // Build JSON-LD schema
+  const categorySchema = {
+    '@context': 'https://schema.org',
+    '@type': schemaType,
+    name: category.name,
+    description: metaDescription,
+    url: canonicalUrl,
+    image: ogImageUrl,
+    ...(schemaType === 'CollectionPage' && {
+      itemListElement: pujas.map((puja, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Service',
+          name: puja.name,
+          description: puja.shortDescription,
+          url: `/pujas/${puja.slug}`,
+          image: puja.image,
+          offers: {
+            '@type': 'Offer',
+            price: puja.startingPrice,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+          },
+        },
+      })),
+    }),
+  };
+
   return (
     <>
       <Seo
-        title={`${category.name} in Ujjain`}
-        description={category.shortDescription}
-        canonicalPath={`/puja-categories/${category.slug}`}
+        title={metaTitle}
+        description={metaDescription}
+        canonicalPath={canonicalUrl}
+        ogTitle={ogTitle}
+        ogDescription={ogDescription}
+        ogImage={ogImageUrl}
+        twitterTitle={twitterTitle}
+        twitterDescription={twitterDescription}
+        twitterImage={twitterImageUrl}
+        keywords={[focusKeyword, ...secondaryKeywords].filter(Boolean)}
+        schema={categorySchema}
+        noIndex={noIndex}
+        noFollow={noFollow}
+        htmlLang="en-IN"
+        hreflangAlternates={{
+          'en-IN': canonicalUrl,
+          'x-default': canonicalUrl,
+        }}
       />
 
       <section className="relative bg-[#35251D] text-white overflow-hidden">
